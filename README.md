@@ -471,4 +471,4 @@ Automated hiring decisions based solely on public GitHub code discriminate unfai
 
 ## Credits
 
-Product concept, evidence-based philosophy, and initial role rubrics inspired by **[dgexplores/devdna](https://github.com/dgexplores/devdna)** — rebuilt end-to-end as **GitDNA** with Next.js 16, React 19, TypeScript, Tailwind CSS v4, client-side document parsing, and live Vercel hosting.
+Product concept, evidence-based philosophy, with Next.js 16, React 19, TypeScript, Tailwind CSS v4, client-side document parsing, and live Vercel hosting.
