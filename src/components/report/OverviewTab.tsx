@@ -82,7 +82,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
           <CoverageRing met={report.requirements_met} total={report.requirements_total} />
           <div className="min-w-0 text-center sm:text-left">
             <span
-              className="chip font-mono text-[10px] uppercase tracking-wider"
+              className="chip font-mono text-[11px] uppercase tracking-wider"
               style={{
                 background:
                   report.requirements_met === report.requirements_total
@@ -109,7 +109,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
               inspected public {evidence.repositories_analyzed === 1 ? "repository" : "repositories"}.
               Not a universal developer score.
             </p>
-            <div className="mt-3 flex flex-wrap justify-center gap-2 font-mono text-[10px] sm:justify-start" style={{ color: "var(--ink-muted)" }}>
+            <div className="mt-3 flex flex-wrap justify-center gap-2 font-mono text-[11px] sm:justify-start" style={{ color: "var(--ink-muted)" }}>
               <span className="rounded px-1.5 py-0.5" style={{ background: "var(--surface-2)" }}>
                 rubric: {report.rubric_version}
               </span>
@@ -128,7 +128,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                 <Layers className="h-3.5 w-3.5" />
                 Detected Stack
               </h3>
-              <span className="text-[10px]" style={{ color: "var(--ink-muted)" }}>
+              <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
                 from manifests & paths
               </span>
             </div>
@@ -157,7 +157,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
 
           {languages.length > 0 && (
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-[10px]" style={{ color: "var(--ink-muted)" }}>
+              <div className="mb-1.5 flex items-center justify-between text-[11px]" style={{ color: "var(--ink-muted)" }}>
                 <span className="font-mono uppercase tracking-wider">Languages</span>
                 <span>context only · never scored</span>
               </div>
@@ -175,7 +175,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                   <span key={l.lang} className="inline-flex items-center gap-1.5" style={{ color: "var(--ink-secondary)" }}>
                     <span className="h-2 w-2 rounded-full" style={{ background: languageColor(l.lang) }} />
                     <span>{l.lang}</span>
-                    <span className="font-mono text-[10px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
+                    <span className="font-mono text-[11px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
                       {l.pct}%
                     </span>
                   </span>
@@ -229,7 +229,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span
-                        className="font-mono text-[10px] uppercase tracking-wider"
+                        className="font-mono text-[11px] uppercase tracking-wider"
                         style={{ color: "var(--verified)" }}
                       >
                         {s.requirement}
@@ -237,7 +237,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                       <h4 className="mt-0.5 text-sm font-semibold">{s.title}</h4>
                     </div>
                     <span
-                      className="chip shrink-0 font-mono text-[10px]"
+                      className="chip shrink-0 font-mono text-[11px]"
                       style={{
                         background: "var(--verified-soft)",
                         color: "var(--verified)",
@@ -257,7 +257,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                         href={src.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] transition-colors hover:border-[var(--accent-border)]"
+                        className="inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[11px] transition-colors hover:border-[var(--accent-border)]"
                         style={{
                           borderColor: "var(--border)",
                           background: "var(--surface-2)",
@@ -307,7 +307,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                   <article key={action.requirement} className="surface-card p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--warn)" }}>
+                        <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--warn)" }}>
                           priority #{action.priority} · {action.requirement}
                         </span>
                         <h4 className="mt-0.5 text-sm font-semibold">{action.title}</h4>
@@ -320,7 +320,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                       {action.evidence_needed.map((ev) => (
                         <span
                           key={ev}
-                          className="rounded-md px-2 py-0.5 font-mono text-[10px]"
+                          className="rounded-md px-2 py-0.5 font-mono text-[11px]"
                           style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}
                         >
                           needs: {ev}
@@ -357,7 +357,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(action.requirement, action.template!)}
-                                className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[10px] cursor-pointer"
+                                className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[11px] cursor-pointer"
                                 style={{
                                   borderColor: "var(--border-strong)",
                                   background: "var(--surface-2)",
@@ -440,11 +440,11 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                         {repo.language}
                       </span>
                     )}
-                    <span className="font-mono text-[10px] rounded px-1.5 py-0.5" style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}>
+                    <span className="font-mono text-[11px] rounded px-1.5 py-0.5" style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}>
                       {insp ? `${insp.file_paths.length} files` : "skipped"}
                     </span>
                     <span
-                      className="font-mono text-[10px] rounded px-1.5 py-0.5"
+                      className="font-mono text-[11px] rounded px-1.5 py-0.5"
                       style={{
                         background: evidenceCount > 0 ? "var(--verified-soft)" : "var(--surface-2)",
                         color: evidenceCount > 0 ? "var(--verified)" : "var(--ink-muted)",
@@ -452,7 +452,7 @@ export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
                     >
                       {evidenceCount} {evidenceCount === 1 ? "signal" : "signals"}
                     </span>
-                    <span className="text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                    <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
                       {formatRelativeDate(repo.pushed_at ?? repo.updated_at)}
                     </span>
                   </div>

@@ -53,7 +53,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
       {/* Top metric row — transparent classification, NO vanity scores */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="surface-card p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+          <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
             Commits analyzed
           </p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums">{activity.commits_analyzed}</p>
@@ -63,7 +63,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
         </div>
 
         <div className="surface-card p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--verified)" }}>
+          <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--verified)" }}>
             Meaningful work
           </p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums">{activity.meaningful_commits}</p>
@@ -73,7 +73,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
         </div>
 
         <div className="surface-card p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
+          <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
             PRs & Issues
           </p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums">
@@ -88,7 +88,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
         </div>
 
         <div className="surface-card p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+          <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
             External OSS share
           </p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums">{activity.open_source_share}%</p>
@@ -112,7 +112,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
             </p>
           </div>
           <span
-            className="chip font-mono text-[10px]"
+            className="chip font-mono text-[11px]"
             style={{ background: "var(--surface-2)", color: "var(--ink-muted)", border: "1px solid var(--border)" }}
           >
             noise filters active
@@ -154,7 +154,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
               <button
                 type="button"
                 onClick={() => setKindFilter("all")}
-                className="chip font-mono text-[10px] cursor-pointer"
+                className="chip font-mono text-[11px] cursor-pointer"
                 style={{
                   background: kindFilter === "all" ? "var(--ink)" : "var(--surface-2)",
                   color: kindFilter === "all" ? "var(--bg)" : "var(--ink-secondary)",
@@ -167,7 +167,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
                   key={k}
                   type="button"
                   onClick={() => setKindFilter(k)}
-                  className="chip font-mono text-[10px] cursor-pointer"
+                  className="chip font-mono text-[11px] cursor-pointer"
                   style={{
                     background: kindFilter === k ? KIND_META[k].bg : "var(--surface-2)",
                     color: kindFilter === k ? KIND_META[k].color : "var(--ink-secondary)",
@@ -193,18 +193,18 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className="chip font-mono text-[10px]"
+                          className="chip font-mono text-[11px]"
                           style={{ background: meta.bg, color: meta.color }}
                         >
                           {meta.label}
                         </span>
-                        <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                        <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                           {c.repository.split("/")[1] ?? c.repository}
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs font-medium leading-snug">{c.message}</p>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2 text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                    <div className="flex shrink-0 items-center gap-2 text-[11px]" style={{ color: "var(--ink-muted)" }}>
                       <span className="hidden sm:inline">{formatShortDate(c.occurred_at)}</span>
                       {c.url && (
                         <a
@@ -254,7 +254,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
                     ) : (
                       <span className="font-medium">{pr.title}</span>
                     )}
-                    <div className="mt-0.5 font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                    <div className="mt-0.5 font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                       {pr.repository} · {formatShortDate(pr.occurred_at)}
                     </div>
                   </li>
@@ -274,7 +274,7 @@ export function ImpactTab({ bundle }: { bundle: AnalysisBundle }) {
                   href={`https://github.com/${repo}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="chip border font-mono text-[10px] hover:border-[var(--accent-border)]"
+                  className="chip border font-mono text-[11px] hover:border-[var(--accent-border)]"
                   style={{
                     borderColor: "var(--border)",
                     background: "var(--surface-2)",
