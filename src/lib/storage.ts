@@ -73,6 +73,15 @@ export function clearHistory(): void {
   }
 }
 
+export function restoreHistory(entries: HistoryEntry[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY)));
+  } catch {
+    // Ignore
+  }
+}
+
 export function loadSessionToken(): string {
   if (typeof window === "undefined") return "";
   try {

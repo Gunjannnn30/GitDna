@@ -16,13 +16,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "GitDNA — Evidence-Based Developer Intelligence",
+  title: "GitDNA — Public GitHub Evidence Reports",
   description:
-    "Analyze public GitHub repositories for verifiable engineering evidence — tests, CI, docs, APIs, databases, and containers. Zero vanity commit scores.",
+    "Check which role requirements are supported by public GitHub repository files — tests, CI, docs, APIs, databases, and containers.",
   openGraph: {
-    title: "GitDNA — Evidence-Based Developer Intelligence",
+    title: "GitDNA — Public GitHub Evidence Reports",
     description:
-      "Turn public GitHub repositories into explainable role-alignment reports, JD fit checks, CV verification, README drafts, and recruiter comparisons.",
+      "Turn public GitHub repositories into clear role-alignment reports, job fit checks, private CV checks, README drafts, and batch candidate reviews.",
     type: "website",
   },
 };
@@ -36,9 +36,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <ThemeProvider>
           <Navbar />
-          <main className="flex-1 flex flex-col">{children}</main>
+          <main id="main-content" className="flex-1 flex flex-col focus:outline-none" tabIndex={-1}>
+            {children}
+          </main>
           <Footer />
         </ThemeProvider>
       </body>

@@ -1,89 +1,109 @@
 "use client";
 
 import { useState } from "react";
-import { AlertCircle, Briefcase, CheckCircle2, ExternalLink, Sparkles } from "lucide-react";
-import { alignJdToEvidence, SAMPLE_JDS, validateJdText } from "@/lib/jd";
-import type { AnalysisBundle, JdAlignment } from "@/lib/schemas";
+import { CheckCircle2, CircleDashed } from "lucide-react";
+import { EvidenceLink, SectionHeading, StatusNotice } from "@/components/ui/primitives";
+import {
+  alignJdToEvidence,
+  JD_MAX_CHARACTERS,
+  JD_MIN_CHARACTERS,
+  SAMPLE_JDS,
+  validateJdText,
+} from "@/lib/jd";
+import type { AnalysisBundle } from "@/lib/schemas";
+import type { EphemeralDrafts } from "@/app/report/page";
 
-export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
-  const [text, setText] = useState("");
+export function JdFitTab({
+  bundle,
+  drafts,
+  updateDrafts,
+}: {
+  bundle: AnalysisBundle;
+  drafts: EphemeralDrafts;
+  updateDrafts: (patch: Partial<EphemeralDrafts>) => void;
+}) {
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<JdAlignment | null>(null);
 
-  const runCheck = (input: string) => {
-    const check = validateJdText(input);
-    if (!check.valid) {
-      setError(check.error ?? "Invalid job description.");
-      setResult(null);
-      return;
-    }
-    setError(null);
-    setResult(alignJdToEvidence(bundle.github_username, check.cleaned, bundle.evidence));
-  };
+  const text = drafts.jdText;
+  const result = drafts.jdResult;
+  const isOutOfDate = Boolean(result && drafts.jdCheckedText !== text.trim());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    runCheck(text);
+    const check = validateJdText(text);
+    if (!check.valid) {
+      setError(check.error ?? "Invalid job description.");
+      return;
+    }
+    setError(null);
+    const aligned = alignJdToEvidence(bundle.github_username, check.cleaned, bundle.evidence);
+    updateDrafts({ jdResult: aligned, jdCheckedText: check.cleaned });
   };
 
-  return (
-    <div className="space-y-6 animate-fade-up">
-      <div className="surface-card p-5 sm:p-6">
-        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:flex-nowrap">
-          <div className="min-w-0">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Briefcase className="h-4 w-4 shrink-0" style={{ color: "var(--accent)" }} />
-              Job description fit check
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              Paste any job description. Demanded skills match deterministically against saved
-              repository evidence for <strong>@{bundle.github_username}</strong>. Text stays in
-              browser memory and is never stored.
-            </p>
-          </div>
-          <span
-            className="chip shrink-0 font-mono text-[10px]"
-            style={{ background: "var(--surface-2)", color: "var(--ink-muted)", border: "1px solid var(--border)" }}
-          >
-            in-memory only
-          </span>
-        </div>
+  const handleLoadExample = (sampleText: string) => {
+    setError(null);
+    updateDrafts({ jdText: sampleText });
+  };
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-            Load sample JD:
+  const handleClear = () => {
+    setError(null);
+    updateDrafts({ jdText: "", jdCheckedText: "", jdResult: null });
+  };
+
+  // Recompute against current role evidence if user switched role with existing checked JD text
+  const currentResult =
+    drafts.jdResult && drafts.jdCheckedText
+      ? alignJdToEvidence(bundle.github_username, drafts.jdCheckedText, bundle.evidence)
+      : null;
+
+  const verifiedSkills = currentResult?.skills.filter((s) => s.status === "verified") ?? [];
+  const missingSkills = currentResult?.skills.filter((s) => s.status === "unverified") ?? [];
+
+  return (
+    <div className="space-y-6 animate-fade-in">
+      <SectionHeading
+        title="Check a job description"
+        description="Recognized skills in the pasted description are compared with inspected public files. Only processed in this browser — never saved or sent anywhere."
+      />
+
+      <form onSubmit={handleSubmit} noValidate className="surface-card space-y-4 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12px] font-medium" style={{ color: "var(--ink-muted)" }}>
+            Load an example
           </span>
           {SAMPLE_JDS.map((s) => (
             <button
               key={s.label}
               type="button"
-              onClick={() => {
-                setText(s.text);
-                runCheck(s.text);
-              }}
-              className="chip border cursor-pointer hover:border-[var(--accent-border)]"
-              style={{
-                borderColor: "var(--border-strong)",
-                background: "var(--surface-2)",
-                color: "var(--ink-secondary)",
-              }}
+              onClick={() => handleLoadExample(s.text)}
+              className="btn-secondary min-h-[34px] px-3 text-[12px] cursor-pointer"
             >
-              <Sparkles className="h-3 w-3" style={{ color: "var(--accent)" }} />
               {s.label}
             </button>
           ))}
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-3">
+        <div>
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="jd-textarea" className="text-[14px] font-medium">
+              Job description
+            </label>
+            <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              Processed in this browser
+            </span>
+          </div>
           <textarea
+            id="jd-textarea"
+            rows={7}
             value={text}
             onChange={(e) => {
-              setText(e.target.value);
+              updateDrafts({ jdText: e.target.value });
               if (error) setError(null);
             }}
-            rows={7}
-            placeholder="Paste job requirements, responsibilities, or preferred stack..."
-            className="w-full rounded-xl border p-3.5 text-xs leading-relaxed outline-none focus:ring-2"
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "jd-error jd-helper" : "jd-helper"}
+            placeholder="Paste required skills, responsibilities, or preferred technologies from a job posting..."
+            className="w-full rounded-lg border p-3.5 text-[14px] leading-relaxed outline-none"
             style={{
               background: "var(--bg)",
               borderColor: error ? "var(--danger)" : "var(--border-strong)",
@@ -91,129 +111,123 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
             }}
           />
           {error && (
-            <p className="text-xs font-medium" style={{ color: "var(--danger)" }}>
+            <p id="jd-error" role="alert" className="mt-1.5 text-[13px] font-medium" style={{ color: "var(--danger)" }}>
               {error}
             </p>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
-              {text.length.toLocaleString()} characters
+          <div id="jd-helper" className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            <span>
+              Minimum {JD_MIN_CHARACTERS} characters, maximum {JD_MAX_CHARACTERS.toLocaleString()}.
             </span>
-            <div className="flex gap-2">
-              {text && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setText("");
-                    setResult(null);
-                    setError(null);
-                  }}
-                  className="btn-secondary rounded-lg px-3.5 py-2 text-xs font-medium cursor-pointer"
-                >
-                  Clear
-                </button>
-              )}
-              <button
-                type="submit"
-                className="btn-primary rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer"
-              >
-                Check fit against evidence
-              </button>
-            </div>
+            <span className="tabular-nums">{text.length.toLocaleString()} characters</span>
           </div>
-        </form>
-      </div>
+        </div>
 
-      {result && (
-        <div className="space-y-4 animate-fade-up">
-          <div className="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-            <div>
-              <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
-                JD Fit Summary
-              </p>
-              <p className="mt-1 text-sm font-semibold">{result.suggested_summary}</p>
-            </div>
-            <div className="shrink-0 text-left sm:text-right">
-              <div className="font-mono text-2xl font-bold tabular-nums">
-                <span style={{ color: "var(--verified)" }}>{result.verified_count}</span>
-                <span className="text-sm font-normal" style={{ color: "var(--ink-muted)" }}>
-                  /{result.requirements_considered}
-                </span>
-              </div>
-              <div className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                demands verified
-              </div>
-            </div>
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {text && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="btn-secondary px-4 text-[13px] cursor-pointer"
+            >
+              Clear text
+            </button>
+          )}
+          <button
+            type="submit"
+            disabled={text.trim().length === 0}
+            className="btn-primary px-5 text-[14px] cursor-pointer"
+          >
+            Check job fit
+          </button>
+        </div>
+      </form>
 
-          {result.skills.length > 0 && (
-            <div className="surface-card overflow-hidden">
-              <div className="border-b px-5 py-3 font-mono text-[10px] uppercase tracking-wider" style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}>
-                Unverified rows ordered first by mention frequency (preparation backlog)
-              </div>
-              <div className="divide-y" style={{ borderColor: "var(--border)" }}>
-                {result.skills.map((skill) => {
-                  const verified = skill.status === "verified";
-                  return (
-                    <div key={skill.skill} className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-start">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {verified ? (
-                            <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: "var(--verified)" }} />
-                          ) : (
-                            <AlertCircle className="h-4 w-4 shrink-0" style={{ color: "var(--warn)" }} />
-                          )}
-                          <span className="text-sm font-semibold">{skill.skill}</span>
-                          <span
-                            className="chip font-mono text-[10px]"
-                            style={{
-                              background: verified ? "var(--verified-soft)" : "var(--warn-soft)",
-                              color: verified ? "var(--verified)" : "var(--warn)",
-                            }}
-                          >
-                            {verified ? "verified" : "unverified"}
-                          </span>
-                          <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
-                            {skill.mentions}× mentioned
-                          </span>
-                        </div>
+      {isOutOfDate && currentResult && (
+        <StatusNotice tone="warning" title="Results are out of date">
+          The job description text changed after the last check. Click <strong>Check job fit</strong>{" "}
+          to update these results.
+        </StatusNotice>
+      )}
 
-                        {verified && skill.evidence_sources.length > 0 && (
-                          <div className="mt-2.5 flex flex-wrap gap-1.5">
-                            {skill.evidence_sources.slice(0, 4).map((src) => (
-                              <a
-                                key={`${src.repository}/${src.path}`}
-                                href={src.url}
-                                target="_blank"
-                                rel="noreferrer"
-                                className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] hover:border-[var(--accent-border)]"
-                                style={{
-                                  borderColor: "var(--border)",
-                                  background: "var(--surface-2)",
-                                  color: "var(--ink-secondary)",
-                                }}
-                              >
-                                {src.repository.split("/")[1]}/{src.path}
-                                <ExternalLink className="h-2.5 w-2.5" style={{ color: "var(--accent)" }} />
-                              </a>
+      {currentResult && (
+        <div className="space-y-5">
+          {currentResult.requirements_considered === 0 ? (
+            <StatusNotice tone="info" title="No recognized skills found">
+              {currentResult.suggested_summary} Only recognized technical skills can be checked.
+            </StatusNotice>
+          ) : (
+            <>
+              <div className="surface-card p-5">
+                <p className="text-[20px] font-semibold tracking-tight tabular-nums">
+                  {currentResult.verified_count} of {currentResult.requirements_considered} recognized skills verified
+                </p>
+                <p className="mt-1 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                  Only recognized technical skills in the text are checked. Unverified skills are
+                  ordered by how often they appear in the description (mention count, not importance).
+                </p>
+              </div>
+
+              <div className="grid gap-5 lg:grid-cols-2">
+                <section className="surface-card p-5" aria-labelledby="jd-verified-heading">
+                  <h3 id="jd-verified-heading" className="text-[16px] font-semibold">
+                    Verified skills ({verifiedSkills.length})
+                  </h3>
+                  {verifiedSkills.length === 0 ? (
+                    <p className="mt-2 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                      None of the recognized skills in this description match inspected public files.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y" style={{ borderColor: "var(--border)" }}>
+                      {verifiedSkills.map((s) => (
+                        <li key={s.skill} className="py-3 first:pt-1">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2 text-[14px] font-medium">
+                              <CheckCircle2 className="h-4 w-4" style={{ color: "var(--verified)" }} aria-hidden="true" />
+                              {s.skill}
+                            </span>
+                            <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                              Mentioned {s.mentions} {s.mentions === 1 ? "time" : "times"}
+                            </span>
+                          </div>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {s.evidence_sources.slice(0, 3).map((src) => (
+                              <EvidenceLink key={`${src.repository}/${src.path}`} source={src} />
                             ))}
                           </div>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
 
-          <div className="surface-inset p-4">
-            <ul className="space-y-1.5 text-xs" style={{ color: "var(--ink-secondary)" }}>
-              {result.guidance.map((g) => (
-                <li key={g}>• {g}</li>
-              ))}
-            </ul>
-          </div>
+                <section className="surface-card p-5" aria-labelledby="jd-missing-heading">
+                  <h3 id="jd-missing-heading" className="text-[16px] font-semibold">
+                    Needs evidence ({missingSkills.length})
+                  </h3>
+                  {missingSkills.length === 0 ? (
+                    <p className="mt-2 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                      Every recognized skill in this description has matching public evidence.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 divide-y" style={{ borderColor: "var(--border)" }}>
+                      {missingSkills.map((s) => (
+                        <li key={s.skill} className="flex flex-wrap items-center justify-between gap-2 py-3 first:pt-1">
+                          <span className="inline-flex items-center gap-2 text-[14px] font-medium">
+                            <CircleDashed className="h-4 w-4" style={{ color: "var(--ink-muted)" }} aria-hidden="true" />
+                            {s.skill}
+                          </span>
+                          <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                            Mentioned {s.mentions} {s.mentions === 1 ? "time" : "times"}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              </div>
+            </>
+          )}
         </div>
       )}
     </div>

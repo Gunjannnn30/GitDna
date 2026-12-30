@@ -104,7 +104,7 @@ describe("evidence & report generation", () => {
 
     expect(report.requirements_met).toBe(7);
     expect(report.requirements_total).toBe(7);
-    expect(report.alignment_label).toBe("Well-evidenced role alignment");
+    expect(report.alignment_label).toBe("Requirements evidenced");
     expect(report.gaps).toHaveLength(0);
     expect(report.strengths[0].sources[0].url).toContain("https://github.com/demo-dev/api-service/blob/main/");
   });

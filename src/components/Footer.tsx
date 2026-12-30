@@ -4,20 +4,18 @@ import { GitDnaLogo } from "./Navbar";
 export function Footer() {
   return (
     <footer className="mt-16 border-t" style={{ borderColor: "var(--border)" }}>
-      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-4 py-10 text-xs sm:flex-row sm:items-center sm:px-6">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 font-semibold" style={{ color: "var(--ink)" }}>
+      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-4 py-8 text-[13px] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="inline-flex items-center gap-2 font-semibold" style={{ color: "var(--ink)" }}>
             <GitDnaLogo className="h-5 w-5" />
-            <span>GitDNA</span>
-          </div>
-          <p className="max-w-md leading-relaxed" style={{ color: "var(--ink-muted)" }}>
-            Evidence-based developer intelligence. Reads public GitHub files only — never treats
-            commit counts, streaks, stars, or followers as skill scores. CV and JD text stay in
-            browser memory.
-          </p>
+            GitDNA
+          </span>
+          <span style={{ color: "var(--ink-muted)" }}>
+            Public GitHub evidence only. CVs and job descriptions stay in this browser.
+          </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5" style={{ color: "var(--ink-secondary)" }}>
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-5" style={{ color: "var(--ink-secondary)" }}>
           <Link href="/" className="hover:underline underline-offset-4">
             Analyze
           </Link>
@@ -32,10 +30,11 @@ export function Footer() {
             target="_blank"
             rel="noreferrer"
             className="hover:underline underline-offset-4"
+            style={{ color: "var(--ink-muted)" }}
           >
-            Inspired by DevDNA
+            Based on DevDNA
           </a>
-        </div>
+        </nav>
       </div>
     </footer>
   );

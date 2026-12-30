@@ -127,6 +127,10 @@ export interface GitHubSnapshot {
   rate_limit_reset: number | null;
   fetched_at: string;
   data_origin: "live" | "cached" | "snapshot";
+  cached_from_origin?: "live" | "snapshot";
+  collection_status?: "completed" | "partial";
+  warning?: string | null;
+  fallback_reason?: "rate_limit" | "secondary_rate_limit" | "network" | null;
 }
 
 export interface EvidenceSource {

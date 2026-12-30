@@ -1,6 +1,6 @@
 import { USERNAME_PATTERN, type RecruiterCandidateResult } from "./schemas";
 
-const USERNAME_HEADERS = new Set(["github", "github_id", "github_username", "username", "handle"]);
+export const USERNAME_HEADERS = new Set(["github", "github_id", "github_username", "username", "handle"]);
 const GITHUB_URL_PATTERN = /(?:https?:\/\/)?(?:www\.)?github\.com\/([A-Za-z0-9-]{1,39})(?:[\s/,.;:!?)\]]|$)/gi;
 const AT_MENTION_PATTERN = /(?:^|[\s(,@"'])@([A-Za-z0-9-]{1,39})(?:[\s),.;:!?'"\]]|$)/g;
 
@@ -26,6 +26,13 @@ const RESERVED_SEGMENTS = new Set([
 ]);
 
 export const MAX_BATCH_CANDIDATES = 50;
+
+export interface ExtractionReport {
+  usernames: string[];
+  duplicates: string[];
+  invalid: string[];
+  excessCount: number;
+}
 
 function normalizeHeader(value: string): string {
   return value.trim().toLowerCase().replaceAll(" ", "_").replaceAll("-", "_");
@@ -70,23 +77,48 @@ function parseCsvRows(text: string): string[][] {
   return rows.filter((r) => r.some((cell) => cell.trim().length > 0));
 }
 
-export function normalizeUsernames(rawValues: string[], max = MAX_BATCH_CANDIDATES): string[] {
+export function normalizeUsernamesDetailed(
+  rawValues: string[],
+  max = MAX_BATCH_CANDIDATES,
+): ExtractionReport {
   const seen = new Set<string>();
-  const result: string[] = [];
+  const duplicatesSet = new Set<string>();
+  const invalidSet = new Set<string>();
+  const validAll: string[] = [];
+
   for (const raw of rawValues) {
-    const cleaned = raw.trim().replace(/^@+/, "").toLowerCase();
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    const cleaned = trimmed.replace(/^@+/, "").toLowerCase();
     if (!cleaned || RESERVED_SEGMENTS.has(cleaned)) continue;
-    if (!USERNAME_PATTERN.test(cleaned) || cleaned.includes("--")) continue;
-    if (!seen.has(cleaned)) {
+    if (!USERNAME_PATTERN.test(cleaned) || cleaned.includes("--")) {
+      invalidSet.add(trimmed);
+      continue;
+    }
+    if (seen.has(cleaned)) {
+      duplicatesSet.add(cleaned);
+    } else {
       seen.add(cleaned);
-      result.push(cleaned);
-      if (result.length >= max) break;
+      validAll.push(cleaned);
     }
   }
-  return result;
+
+  return {
+    usernames: validAll.slice(0, max),
+    duplicates: Array.from(duplicatesSet),
+    invalid: Array.from(invalidSet),
+    excessCount: Math.max(0, validAll.length - max),
+  };
 }
 
-export function extractUsernamesFromText(text: string, max = MAX_BATCH_CANDIDATES): string[] {
+export function normalizeUsernames(rawValues: string[], max = MAX_BATCH_CANDIDATES): string[] {
+  return normalizeUsernamesDetailed(rawValues, max).usernames;
+}
+
+export function extractUsernamesDetailedFromText(
+  text: string,
+  max = MAX_BATCH_CANDIDATES,
+): ExtractionReport {
   const found: string[] = [];
 
   for (const match of text.matchAll(GITHUB_URL_PATTERN)) {
@@ -102,19 +134,26 @@ export function extractUsernamesFromText(text: string, max = MAX_BATCH_CANDIDATE
       .map((t) => t.trim())
       .filter(Boolean);
     for (const token of tokens) {
-      if (USERNAME_PATTERN.test(token) && !token.includes("--")) {
-        found.push(token);
-      }
+      found.push(token);
     }
   }
 
-  return normalizeUsernames(found, max);
+  return normalizeUsernamesDetailed(found, max);
 }
 
-export function extractUsernamesFromCsv(text: string, max = MAX_BATCH_CANDIDATES): string[] {
+export function extractUsernamesFromText(text: string, max = MAX_BATCH_CANDIDATES): string[] {
+  return extractUsernamesDetailedFromText(text, max).usernames;
+}
+
+export function extractUsernamesDetailedFromCsv(
+  text: string,
+  max = MAX_BATCH_CANDIDATES,
+): ExtractionReport {
   const cleaned = text.replace(/^\uFEFF/, "");
   const rows = parseCsvRows(cleaned);
-  if (rows.length === 0) return [];
+  if (rows.length === 0) {
+    return { usernames: [], duplicates: [], invalid: [], excessCount: 0 };
+  }
 
   const headers = rows[0].map(normalizeHeader);
   const idx = headers.findIndex((h) => USERNAME_HEADERS.has(h));
@@ -126,11 +165,11 @@ export function extractUsernamesFromCsv(text: string, max = MAX_BATCH_CANDIDATES
         const urls = Array.from(cell.matchAll(GITHUB_URL_PATTERN), (m) => m[1]);
         return urls.length > 0 ? urls : [cell];
       });
-    return normalizeUsernames(values, max);
+    return normalizeUsernamesDetailed(values, max);
   }
 
   if (rows.every((r) => r.length === 1)) {
-    return normalizeUsernames(
+    return normalizeUsernamesDetailed(
       rows.flatMap((r) => {
         const cell = r[0] ?? "";
         const urls = Array.from(cell.matchAll(GITHUB_URL_PATTERN), (m) => m[1]);
@@ -140,7 +179,11 @@ export function extractUsernamesFromCsv(text: string, max = MAX_BATCH_CANDIDATES
     );
   }
 
-  return extractUsernamesFromText(cleaned, max);
+  return extractUsernamesDetailedFromText(cleaned, max);
+}
+
+export function extractUsernamesFromCsv(text: string, max = MAX_BATCH_CANDIDATES): string[] {
+  return extractUsernamesDetailedFromCsv(text, max).usernames;
 }
 
 export function rankCandidates(candidates: RecruiterCandidateResult[]): RecruiterCandidateResult[] {
