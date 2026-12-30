@@ -228,7 +228,7 @@ function ReportContent() {
             />
           </div>
 
-          <div className="mt-5 flex flex-wrap justify-center gap-2 font-mono text-[10px]">
+          <div className="mt-5 flex flex-wrap justify-center gap-2 font-mono text-[11px]">
             {STAGE_ORDER.slice(0, -1).map((st, idx) => {
               const done = idx < activeIdx;
               const current = idx === activeIdx;
@@ -369,7 +369,7 @@ function ReportContent() {
                   <ExternalLink className="h-3 w-3" />
                 </a>
                 <span
-                  className="chip font-mono text-[10px] uppercase tracking-wider"
+                  className="chip font-mono text-[11px] uppercase tracking-wider"
                   style={{
                     background:
                       data_origin === "live"
@@ -403,7 +403,7 @@ function ReportContent() {
                 <span>{profile.public_repos} public repos</span>
                 <span>analyzed {formatRelativeDate(fetched_at)}</span>
                 {rate_limit_remaining !== null && (
-                  <span className="font-mono text-[10px]">API quota: {rate_limit_remaining} left</span>
+                  <span className="font-mono text-[11px]">API quota: {rate_limit_remaining} left</span>
                 )}
               </div>
             </div>
@@ -413,7 +413,7 @@ function ReportContent() {
           <div className="shrink-0">
             <label
               htmlFor="role-switcher"
-              className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider"
+              className="mb-1.5 block font-mono text-[11px] uppercase tracking-wider"
               style={{ color: "var(--ink-muted)" }}
             >
               Active role rubric
