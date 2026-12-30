@@ -232,7 +232,7 @@ export default function RecruiterPage() {
                 up to {MAX_BATCH_CANDIDATES} candidates · parsed in browser memory
               </p>
               {sourceName && (
-                <span className="chip mt-2 font-mono text-[10px]" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
+                <span className="chip mt-2 font-mono text-[11px]" style={{ background: "var(--surface-2)", color: "var(--accent)" }}>
                   loaded: {sourceName}
                 </span>
               )}
@@ -242,10 +242,10 @@ export default function RecruiterPage() {
           <div className="flex flex-col justify-between gap-3 lg:col-span-7">
             <div>
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                <label className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   GitHub handles, URLs, or @mentions
                 </label>
-                <span className="font-mono text-[10px]" style={{ color: detectedHandles.length ? "var(--verified)" : "var(--ink-muted)" }}>
+                <span className="font-mono text-[11px]" style={{ color: detectedHandles.length ? "var(--verified)" : "var(--ink-muted)" }}>
                   {detectedHandles.length} detected
                 </span>
               </div>
@@ -358,27 +358,27 @@ export default function RecruiterPage() {
                         )}
                         <span className="font-mono text-sm font-semibold">@{c.github_username}</span>
                         {c.status === "running" && (
-                          <span className="chip font-mono text-[10px]" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
+                          <span className="chip font-mono text-[11px]" style={{ background: "var(--accent-soft)", color: "var(--accent)" }}>
                             <Loader2 className="h-2.5 w-2.5 animate-spin" /> inspecting
                           </span>
                         )}
                         {c.status === "queued" && (
-                          <span className="chip font-mono text-[10px]" style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}>
+                          <span className="chip font-mono text-[11px]" style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}>
                             queued
                           </span>
                         )}
                         {c.status === "partial" && (
-                          <span className="chip font-mono text-[10px]" style={{ background: "var(--warn-soft)", color: "var(--warn)" }}>
+                          <span className="chip font-mono text-[11px]" style={{ background: "var(--warn-soft)", color: "var(--warn)" }}>
                             <AlertTriangle className="h-2.5 w-2.5" /> partial
                           </span>
                         )}
                         {c.status === "completed" && (
-                          <span className="chip font-mono text-[10px]" style={{ background: "var(--verified-soft)", color: "var(--verified)" }}>
+                          <span className="chip font-mono text-[11px]" style={{ background: "var(--verified-soft)", color: "var(--verified)" }}>
                             <CheckCircle2 className="h-2.5 w-2.5" /> verified
                           </span>
                         )}
                         {c.status === "failed" && (
-                          <span className="chip font-mono text-[10px]" style={{ background: "var(--danger-soft)", color: "var(--danger)" }}>
+                          <span className="chip font-mono text-[11px]" style={{ background: "var(--danger-soft)", color: "var(--danger)" }}>
                             error
                           </span>
                         )}
@@ -389,7 +389,7 @@ export default function RecruiterPage() {
                           {c.capability_highlights.map((cap) => (
                             <span
                               key={cap}
-                              className="rounded-md border px-2 py-0.5 font-mono text-[10px]"
+                              className="rounded-md border px-2 py-0.5 font-mono text-[11px]"
                               style={{
                                 borderColor: "var(--border)",
                                 background: "var(--surface-2)",
@@ -421,7 +421,7 @@ export default function RecruiterPage() {
                             /{c.requirements_total}
                           </span>
                         </div>
-                        <div className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                        <div className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                           evidenced
                         </div>
                       </div>
