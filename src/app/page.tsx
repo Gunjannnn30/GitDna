@@ -200,7 +200,7 @@ export default function HomePage() {
 
               {/* Role selector pills */}
               <div className="mt-4">
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                <p className="mb-2 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   Target role rubric
                 </p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -219,7 +219,7 @@ export default function HomePage() {
                         }}
                       >
                         <div className="text-xs font-semibold leading-tight">{r.shortLabel}</div>
-                        <div className="mt-0.5 font-mono text-[10px]" style={{ color: selected ? "var(--accent)" : "var(--ink-muted)" }}>
+                        <div className="mt-0.5 font-mono text-[11px]" style={{ color: selected ? "var(--accent)" : "var(--ink-muted)" }}>
                           {r.requirements.length} rules
                         </div>
                       </button>
@@ -230,7 +230,7 @@ export default function HomePage() {
 
               {/* Quick preset handles */}
               <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-3.5" style={{ borderColor: "var(--border)" }}>
-                <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   Try:
                 </span>
                 {QUICK_EXAMPLES.map((ex) => (
