@@ -102,7 +102,7 @@ export function ReadmeStudioTab({ bundle }: { bundle: AnalysisBundle }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="surface-card flex flex-col overflow-hidden">
           <div
-            className="flex items-center justify-between border-b px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider"
+            className="flex items-center justify-between border-b px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider"
             style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -122,7 +122,7 @@ export function ReadmeStudioTab({ bundle }: { bundle: AnalysisBundle }) {
 
         <div className="surface-card flex flex-col overflow-hidden">
           <div
-            className="flex items-center justify-between border-b px-4 py-2.5 font-mono text-[10px] uppercase tracking-wider"
+            className="flex items-center justify-between border-b px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider"
             style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}
           >
             <span className="inline-flex items-center gap-1.5">

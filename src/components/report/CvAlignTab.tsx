@@ -70,7 +70,7 @@ export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
             </p>
           </div>
           <span
-            className="chip font-mono text-[10px]"
+            className="chip font-mono text-[11px]"
             style={{
               background: "var(--verified-soft)",
               color: "var(--verified)",
@@ -117,7 +117,7 @@ export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
         </div>
 
         <div className="mt-4">
-          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+          <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
             Or paste CV text directly
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -155,7 +155,7 @@ export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
           <div className="surface-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   source: {result.source_filename}
                 </span>
                 <p className="mt-1 text-sm font-semibold">{result.suggested_summary}</p>
@@ -190,7 +190,7 @@ export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
                             href={src.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] hover:underline"
+                            className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[11px] hover:underline"
                             style={{ background: "var(--surface)", color: "var(--accent)" }}
                           >
                             {src.repository.split("/")[1]}/{src.path}
@@ -220,7 +220,7 @@ export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
                     <div key={s.skill} className="surface-inset flex items-center justify-between p-3">
                       <span className="text-xs font-semibold">{s.skill}</span>
                       <span
-                        className="chip font-mono text-[10px]"
+                        className="chip font-mono text-[11px]"
                         style={{ background: "var(--warn-soft)", color: "var(--warn)" }}
                       >
                         no public proof

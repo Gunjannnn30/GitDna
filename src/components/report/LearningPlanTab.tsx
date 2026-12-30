@@ -23,7 +23,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
           </p>
         </div>
         <span
-          className="chip font-mono text-[10px]"
+          className="chip font-mono text-[11px]"
           style={{ background: "var(--surface-2)", color: "var(--ink-muted)", border: "1px solid var(--border)" }}
         >
           {plan.generator_version}
@@ -49,7 +49,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className="chip font-mono text-[10px] uppercase tracking-wider"
+                    className="chip font-mono text-[11px] uppercase tracking-wider"
                     style={{ background: "var(--warn-soft)", color: "var(--warn)" }}
                   >
                     Step #{item.priority} · role gap
@@ -61,7 +61,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
                 </p>
 
                 <div className="surface-inset mt-4 p-3">
-                  <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
+                  <div className="mb-1 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
                     <Target className="h-3 w-3" />
                     Portfolio project brief
                   </div>
@@ -69,7 +69,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
                 </div>
 
                 <div className="mt-4">
-                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                  <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                     Learning outcomes
                   </p>
                   <ul className="space-y-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
@@ -84,7 +84,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
               </div>
 
               <div className="mt-4 border-t pt-3" style={{ borderColor: "var(--border)" }}>
-                <p className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--verified)" }}>
+                <p className="mb-2 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--verified)" }}>
                   <CheckSquare className="h-3 w-3" />
                   Artifacts to publish as proof
                 </p>
@@ -92,7 +92,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
                   {item.evidence_to_publish.map((a) => (
                     <span
                       key={a}
-                      className="rounded-md px-2 py-0.5 font-mono text-[10px]"
+                      className="rounded-md px-2 py-0.5 font-mono text-[11px]"
                       style={{ background: "var(--surface-2)", color: "var(--ink-secondary)" }}
                     >
                       {a}
@@ -117,7 +117,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className="chip font-mono text-[10px] uppercase tracking-wider"
+              className="chip font-mono text-[11px] uppercase tracking-wider"
               style={{
                 background: "var(--surface)",
                 color: "var(--accent)",
@@ -128,7 +128,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
               Dated market signal · not evidence
             </span>
             {sig.reviewed_on && (
-              <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+              <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                 reviewed {sig.reviewed_on}
               </span>
             )}
@@ -141,7 +141,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+              <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                 Suggested focus areas
               </p>
               <ul className="space-y-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
@@ -151,7 +151,7 @@ export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
               </ul>
             </div>
             <div>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+              <p className="mb-1.5 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                 Stretch project
               </p>
               <p className="text-xs leading-relaxed" style={{ color: "var(--ink)" }}>

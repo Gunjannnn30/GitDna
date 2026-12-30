@@ -42,7 +42,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
             </p>
           </div>
           <span
-            className="chip shrink-0 font-mono text-[10px]"
+            className="chip shrink-0 font-mono text-[11px]"
             style={{ background: "var(--surface-2)", color: "var(--ink-muted)", border: "1px solid var(--border)" }}
           >
             in-memory only
@@ -50,7 +50,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+          <span className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
             Load sample JD:
           </span>
           {SAMPLE_JDS.map((s) => (
@@ -96,7 +96,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
             </p>
           )}
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+            <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
               {text.length.toLocaleString()} characters
             </span>
             <div className="flex gap-2">
@@ -128,7 +128,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
         <div className="space-y-4 animate-fade-up">
           <div className="surface-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
+              <p className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
                 JD Fit Summary
               </p>
               <p className="mt-1 text-sm font-semibold">{result.suggested_summary}</p>
@@ -140,7 +140,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
                   /{result.requirements_considered}
                 </span>
               </div>
-              <div className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+              <div className="font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                 demands verified
               </div>
             </div>
@@ -148,7 +148,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
 
           {result.skills.length > 0 && (
             <div className="surface-card overflow-hidden">
-              <div className="border-b px-5 py-3 font-mono text-[10px] uppercase tracking-wider" style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}>
+              <div className="border-b px-5 py-3 font-mono text-[11px] uppercase tracking-wider" style={{ borderColor: "var(--border)", color: "var(--ink-muted)" }}>
                 Unverified rows ordered first by mention frequency (preparation backlog)
               </div>
               <div className="divide-y" style={{ borderColor: "var(--border)" }}>
@@ -165,7 +165,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
                           )}
                           <span className="text-sm font-semibold">{skill.skill}</span>
                           <span
-                            className="chip font-mono text-[10px]"
+                            className="chip font-mono text-[11px]"
                             style={{
                               background: verified ? "var(--verified-soft)" : "var(--warn-soft)",
                               color: verified ? "var(--verified)" : "var(--warn)",
@@ -173,7 +173,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
                           >
                             {verified ? "verified" : "unverified"}
                           </span>
-                          <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                          <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                             {skill.mentions}× mentioned
                           </span>
                         </div>
@@ -186,7 +186,7 @@ export function JdFitTab({ bundle }: { bundle: AnalysisBundle }) {
                                 href={src.url}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[10px] hover:border-[var(--accent-border)]"
+                                className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-[11px] hover:border-[var(--accent-border)]"
                                 style={{
                                   borderColor: "var(--border)",
                                   background: "var(--surface-2)",
