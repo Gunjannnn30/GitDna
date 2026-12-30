@@ -93,7 +93,7 @@ export default function MethodologyPage() {
             <div key={req.key} className="grid gap-4 p-5 md:grid-cols-12">
               <div className="md:col-span-5">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                  <span className="font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                     0{idx + 1}
                   </span>
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--verified)" }} />
@@ -104,14 +104,14 @@ export default function MethodologyPage() {
                 </p>
               </div>
               <div className="md:col-span-4">
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                <p className="mb-1 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   Evidence keys
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {req.evidence_keys.map((k) => (
                     <code
                       key={k}
-                      className="rounded-md px-2 py-0.5 font-mono text-[10px]"
+                      className="rounded-md px-2 py-0.5 font-mono text-[11px]"
                       style={{ background: "var(--surface-2)", color: "var(--accent)" }}
                     >
                       {k}
@@ -120,7 +120,7 @@ export default function MethodologyPage() {
                 </div>
               </div>
               <div className="md:col-span-3">
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
+                <p className="mb-1 font-mono text-[11px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
                   Required artifacts
                 </p>
                 <ul className="space-y-0.5 text-[11px]" style={{ color: "var(--ink-secondary)" }}>
