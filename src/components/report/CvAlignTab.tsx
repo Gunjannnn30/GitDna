@@ -1,21 +1,32 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { AlertCircle, CheckCircle2, ExternalLink, FileCheck2, Lock, Upload } from "lucide-react";
+import { CheckCircle2, CircleDashed, FileUp, Loader2, Trash2 } from "lucide-react";
+import { EvidenceLink, SectionHeading, StatusNotice } from "@/components/ui/primitives";
 import { alignCvToEvidence } from "@/lib/cv";
-import { parseDocumentInMemory } from "@/lib/file-parser";
-import type { AnalysisBundle, CvAlignment } from "@/lib/schemas";
+import { MAX_PDF_PAGES, parseDocumentInMemory } from "@/lib/file-parser";
+import type { AnalysisBundle } from "@/lib/schemas";
+import type { EphemeralDrafts } from "@/app/report/page";
 
-export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
-  const inputRef = useRef<HTMLInputElement>(null);
+const MIN_PASTE_CHARS = 15;
+
+export function CvAlignTab({
+  bundle,
+  drafts,
+  updateDrafts,
+}: {
+  bundle: AnalysisBundle;
+  drafts: EphemeralDrafts;
+  updateDrafts: (patch: Partial<EphemeralDrafts>) => void;
+}) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [parsing, setParsing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<CvAlignment | null>(null);
-  const [pasteText, setPasteText] = useState("");
+  const [pasteInput, setPasteInput] = useState(drafts.cvText);
 
   const processFile = async (file: File) => {
-    setLoading(true);
+    setParsing(true);
     setError(null);
     try {
       const parsed = await parseDocumentInMemory(file);
@@ -25,212 +36,235 @@ export function CvAlignTab({ bundle }: { bundle: AnalysisBundle }) {
         parsed.text,
         bundle.evidence,
       );
-      setResult(aligned);
+      setPasteInput("");
+      updateDrafts({
+        cvText: parsed.text,
+        cvFilename: parsed.filename,
+        cvResult: aligned,
+      });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not read file.");
-      setResult(null);
+      setError(err instanceof Error ? err.message : "Could not read this file.");
     } finally {
-      setLoading(false);
+      setParsing(false);
     }
   };
 
-  const handleDrop = (e: React.DragEvent) => {
+  const handlePasteSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setDragging(false);
-    const file = e.dataTransfer.files?.[0];
-    if (file) void processFile(file);
-  };
-
-  const handlePasteAnalyze = () => {
-    if (pasteText.trim().length < 15) {
-      setError("Paste at least a short skills or experience section from your CV.");
+    const cleaned = pasteInput.trim();
+    if (cleaned.length < MIN_PASTE_CHARS) {
+      setError(`Enter at least ${MIN_PASTE_CHARS} characters of CV or skills text.`);
       return;
     }
     setError(null);
-    setResult(
-      alignCvToEvidence(bundle.github_username, "pasted-cv.txt", pasteText, bundle.evidence),
+    const aligned = alignCvToEvidence(
+      bundle.github_username,
+      "pasted-cv.txt",
+      cleaned,
+      bundle.evidence,
     );
+    updateDrafts({
+      cvText: cleaned,
+      cvFilename: "pasted-cv.txt",
+      cvResult: aligned,
+    });
   };
 
-  const verified = result?.skills.filter((s) => s.status === "verified") ?? [];
-  const unverified = result?.skills.filter((s) => s.status === "self_reported_unverified") ?? [];
+  const handleClear = () => {
+    setError(null);
+    setPasteInput("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    updateDrafts({ cvText: "", cvFilename: null, cvResult: null });
+  };
+
+  // Recompute against current role evidence whenever the role switches!
+  const currentResult =
+    drafts.cvResult && drafts.cvText
+      ? alignCvToEvidence(
+          bundle.github_username,
+          drafts.cvFilename ?? "pasted-cv.txt",
+          drafts.cvText,
+          bundle.evidence,
+        )
+      : null;
+
+  const verified = currentResult?.skills.filter((s) => s.status === "verified") ?? [];
+  const cvOnly = currentResult?.skills.filter((s) => s.status === "self_reported_unverified") ?? [];
 
   return (
-    <div className="space-y-6 animate-fade-up">
-      <div className="surface-card p-5 sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-6 animate-fade-in">
+      <SectionHeading
+        title="Check a CV against public evidence"
+        description="Files and text are processed in this browser only — never uploaded, stored, or included in shared links or JSON exports."
+      />
+
+      <div className="surface-card space-y-5 p-5 sm:p-6">
+        <div className="grid gap-5 lg:grid-cols-2">
+          {/* File picker & accessible dropzone */}
           <div>
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <FileCheck2 className="h-4 w-4" style={{ color: "var(--accent)" }} />
-              Private CV alignment
-            </h3>
-            <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              Compare claimed skills in a resume against public GitHub evidence for{" "}
-              <strong>@{bundle.github_username}</strong>. CV-only claims never enter verified summaries.
-            </p>
+            <p className="mb-2 text-[14px] font-medium">Choose a file</p>
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const f = e.dataTransfer.files?.[0];
+                if (f) void processFile(f);
+              }}
+              className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-7 text-center transition-colors"
+              style={{
+                borderColor: dragging ? "var(--accent)" : "var(--border-strong)",
+                background: dragging ? "var(--accent-soft)" : "var(--bg)",
+              }}
+            >
+              <input
+                ref={fileInputRef}
+                id="cv-file-input"
+                type="file"
+                accept=".pdf,.docx,.txt,.md"
+                className="sr-only"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) void processFile(f);
+                  e.target.value = "";
+                }}
+              />
+              {parsing ? (
+                <Loader2 className="h-6 w-6 animate-spin" style={{ color: "var(--accent)" }} aria-hidden="true" />
+              ) : (
+                <FileUp className="h-6 w-6" style={{ color: "var(--ink-muted)" }} aria-hidden="true" />
+              )}
+              <button
+                type="button"
+                disabled={parsing}
+                onClick={() => fileInputRef.current?.click()}
+                className="btn-secondary mt-3 px-4 text-[13px] cursor-pointer"
+              >
+                {parsing ? "Reading file…" : drafts.cvFilename && drafts.cvFilename !== "pasted-cv.txt" ? "Replace file" : "Choose a file"}
+              </button>
+              <p className="mt-2 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                PDF, DOCX, TXT, or MD · up to 8 MB · max {MAX_PDF_PAGES} PDF pages
+              </p>
+              {drafts.cvFilename && drafts.cvFilename !== "pasted-cv.txt" && (
+                <p className="mt-1.5 font-mono text-[12px] break-all" style={{ color: "var(--ink)" }}>
+                  Loaded: {drafts.cvFilename}
+                </p>
+              )}
+            </div>
           </div>
-          <span
-            className="chip font-mono text-[10px]"
-            style={{
-              background: "var(--verified-soft)",
-              color: "var(--verified)",
-              border: "1px solid var(--verified-border)",
-            }}
-          >
-            <Lock className="h-3 w-3" /> parsed locally · never uploaded
-          </span>
-        </div>
 
-        {/* Dropzone */}
-        <div
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={handleDrop}
-          onClick={() => inputRef.current?.click()}
-          className="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-9 text-center transition-colors"
-          style={{
-            borderColor: dragging ? "var(--accent)" : "var(--border-strong)",
-            background: dragging ? "var(--accent-soft)" : "var(--bg)",
-          }}
-        >
-          <input
-            ref={inputRef}
-            type="file"
-            accept=".pdf,.docx,.txt,.md"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void processFile(file);
-              e.target.value = "";
-            }}
-          />
-          <Upload className="h-6 w-6" style={{ color: dragging ? "var(--accent)" : "var(--ink-muted)" }} />
-          <p className="mt-2.5 text-xs font-semibold">
-            {loading ? "Extracting text in browser memory..." : "Drop a PDF, DOCX, TXT, or MD resume"}
-          </p>
-          <p className="mt-1 text-[11px]" style={{ color: "var(--ink-muted)" }}>
-            or click to browse · max 8 MB · processed exclusively in your browser
-          </p>
-        </div>
-
-        <div className="mt-4">
-          <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-            Or paste CV text directly
-          </p>
-          <div className="flex flex-col gap-2 sm:flex-row">
+          {/* Paste text */}
+          <form onSubmit={handlePasteSubmit} className="flex flex-col">
+            <label htmlFor="cv-paste-textarea" className="mb-2 text-[14px] font-medium">
+              Paste text
+            </label>
             <textarea
-              value={pasteText}
-              onChange={(e) => setPasteText(e.target.value)}
-              rows={2}
-              placeholder="e.g. Built FastAPI microservices with PostgreSQL, pytest, Docker, and GitHub Actions..."
-              className="flex-1 rounded-lg border px-3 py-2 text-xs outline-none focus:ring-2"
+              id="cv-paste-textarea"
+              rows={5}
+              value={pasteInput}
+              onChange={(e) => {
+                setPasteInput(e.target.value);
+                if (error) setError(null);
+              }}
+              aria-describedby="cv-paste-helper"
+              placeholder="Paste a skills or experience section from your CV..."
+              className="flex-1 rounded-lg border p-3 text-[14px] leading-relaxed outline-none"
               style={{
                 background: "var(--bg)",
                 borderColor: "var(--border-strong)",
                 color: "var(--ink)",
               }}
             />
-            <button
-              type="button"
-              onClick={handlePasteAnalyze}
-              className="btn-secondary shrink-0 rounded-lg px-4 py-2 text-xs font-semibold cursor-pointer"
-            >
-              Verify text
-            </button>
-          </div>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <span id="cv-paste-helper" className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                Minimum {MIN_PASTE_CHARS} characters. Processed in this browser.
+              </span>
+              <button type="submit" className="btn-primary min-h-[40px] px-4 text-[13px] cursor-pointer">
+                Check CV text
+              </button>
+            </div>
+          </form>
         </div>
 
         {error && (
-          <p className="mt-3 text-xs font-medium" style={{ color: "var(--danger)" }}>
+          <StatusNotice tone="error" role="alert">
             {error}
-          </p>
+          </StatusNotice>
+        )}
+
+        {currentResult && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4" style={{ borderColor: "var(--border)" }}>
+            <p className="text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+              Checked <strong style={{ color: "var(--ink)" }}>{currentResult.source_filename}</strong>{" "}
+              against inspected public repositories for @{bundle.github_username}.
+            </p>
+            <button
+              type="button"
+              onClick={handleClear}
+              className="btn-secondary min-h-[36px] px-3 text-[12px] cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Clear CV data
+            </button>
+          </div>
         )}
       </div>
 
-      {result && (
-        <div className="space-y-4 animate-fade-up">
-          <div className="surface-card p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                  source: {result.source_filename}
-                </span>
-                <p className="mt-1 text-sm font-semibold">{result.suggested_summary}</p>
-              </div>
-              <div className="flex gap-3 font-mono text-xs tabular-nums">
-                <span style={{ color: "var(--verified)" }}>{verified.length} verified</span>
-                <span style={{ color: "var(--warn)" }}>{unverified.length} CV-only</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid gap-4 lg:grid-cols-2">
-            {/* VERIFIED */}
-            <section className="surface-card p-5">
-              <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider font-mono" style={{ color: "var(--verified)" }}>
-                <CheckCircle2 className="h-4 w-4" />
-                Verified by public code ({verified.length})
-              </h4>
-              {verified.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  No skills mentioned in the CV matched inspected repository evidence.
-                </p>
-              ) : (
-                <div className="space-y-3">
-                  {verified.map((s) => (
-                    <div key={s.skill} className="surface-inset p-3">
-                      <div className="text-xs font-semibold">{s.skill}</div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {s.evidence_sources.slice(0, 4).map((src) => (
-                          <a
-                            key={`${src.repository}/${src.path}`}
-                            href={src.url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="inline-flex items-center gap-1 rounded px-2 py-0.5 font-mono text-[10px] hover:underline"
-                            style={{ background: "var(--surface)", color: "var(--accent)" }}
-                          >
-                            {src.repository.split("/")[1]}/{src.path}
-                            <ExternalLink className="h-2.5 w-2.5" />
-                          </a>
-                        ))}
-                      </div>
+      {currentResult && (
+        <div className="grid gap-5 lg:grid-cols-2">
+          <section className="surface-card p-5" aria-labelledby="cv-verified-heading">
+            <h3 id="cv-verified-heading" className="text-[16px] font-semibold">
+              Verified in public code ({verified.length})
+            </h3>
+            {verified.length === 0 ? (
+              <p className="mt-2 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                No recognized CV skills matched the inspected public repositories.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y" style={{ borderColor: "var(--border)" }}>
+                {verified.map((s) => (
+                  <li key={s.skill} className="py-3 first:pt-1">
+                    <span className="inline-flex items-center gap-2 text-[14px] font-medium">
+                      <CheckCircle2 className="h-4 w-4" style={{ color: "var(--verified)" }} aria-hidden="true" />
+                      {s.skill}
+                    </span>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {s.evidence_sources.slice(0, 3).map((src) => (
+                        <EvidenceLink key={`${src.repository}/${src.path}`} source={src} />
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
-            </section>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
 
-            {/* CV-ONLY */}
-            <section className="surface-card p-5">
-              <h4 className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider font-mono" style={{ color: "var(--warn)" }}>
-                <AlertCircle className="h-4 w-4" />
-                Self-reported / CV-only ({unverified.length})
-              </h4>
-              {unverified.length === 0 ? (
-                <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                  Every recognized skill mentioned in this CV has matching public repository evidence.
-                </p>
-              ) : (
-                <div className="space-y-2.5">
-                  {unverified.map((s) => (
-                    <div key={s.skill} className="surface-inset flex items-center justify-between p-3">
-                      <span className="text-xs font-semibold">{s.skill}</span>
-                      <span
-                        className="chip font-mono text-[10px]"
-                        style={{ background: "var(--warn-soft)", color: "var(--warn)" }}
-                      >
-                        no public proof
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </section>
-          </div>
+          <section className="surface-card p-5" aria-labelledby="cv-only-heading">
+            <h3 id="cv-only-heading" className="text-[16px] font-semibold">
+              Mentioned in CV only ({cvOnly.length})
+            </h3>
+            <p className="mt-1 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              No public evidence found in inspected repositories. This does not prove lack of ability.
+            </p>
+            {cvOnly.length === 0 ? (
+              <p className="mt-3 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                All recognized skills mentioned in this CV have matching public evidence.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y" style={{ borderColor: "var(--border)" }}>
+                {cvOnly.map((s) => (
+                  <li key={s.skill} className="flex items-center gap-2 py-2.5 text-[14px] font-medium">
+                    <CircleDashed className="h-4 w-4 shrink-0" style={{ color: "var(--ink-muted)" }} aria-hidden="true" />
+                    {s.skill}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
       )}
     </div>

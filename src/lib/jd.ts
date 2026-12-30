@@ -2,6 +2,7 @@ import type { EvidenceSnapshot, EvidenceSource, JdAlignment, JdSkillMatch } from
 
 export const JD_SCHEMA_VERSION = "1";
 export const JD_ANALYZER_VERSION = "jd-github-alignment-v1";
+export const JD_MIN_CHARACTERS = 40;
 export const JD_MAX_CHARACTERS = 200_000;
 
 interface JdSkillRule {
@@ -118,11 +119,11 @@ export const CAPABILITY_LABELS: Record<string, string> = {
 
 export function validateJdText(text: string): { valid: boolean; cleaned: string; error?: string } {
   const cleaned = text.trim();
-  if (cleaned.length < 40) {
+  if (cleaned.length < JD_MIN_CHARACTERS) {
     return {
       valid: false,
       cleaned,
-      error: "Paste at least 40 characters from a job description to analyze skill fit.",
+      error: `Enter at least ${JD_MIN_CHARACTERS} characters from a job description to check skill fit.`,
     };
   }
   if (cleaned.length > JD_MAX_CHARACTERS) {
@@ -212,9 +213,9 @@ export function alignJdToEvidence(
     missing_skills: missing.map((s) => s.skill),
     suggested_summary: summary,
     guidance: [
-      "Verified rows link the exact public files satisfying each demand — reference them directly in applications.",
-      "Unverified rows are ordered by how often the description demands them — treat them as your preparation backlog.",
-      "Ship one reviewable repository per missing skill, then re-run this analysis to move it to verified.",
+      "Verified skills link directly to the public files that support them.",
+      "Skills needing evidence are sorted by how often they appear in the job description (mention count, not importance).",
+      "Add a small public project for a missing skill and re-run this check to update coverage.",
     ],
   };
 }

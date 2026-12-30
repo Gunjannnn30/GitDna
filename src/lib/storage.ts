@@ -73,6 +73,15 @@ export function clearHistory(): void {
   }
 }
 
+export function restoreHistory(entries: HistoryEntry[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(entries.slice(0, MAX_HISTORY)));
+  } catch {
+    // Ignore
+  }
+}
+
 export function loadSessionToken(): string {
   if (typeof window === "undefined") return "";
   try {
@@ -94,12 +103,12 @@ export function saveSessionToken(token: string): void {
 }
 
 export function loadTheme(): "dark" | "light" {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const raw = window.localStorage.getItem(THEME_KEY);
-    return raw === "light" ? "light" : "dark";
+    return raw === "dark" ? "dark" : "light";
   } catch {
-    return "dark";
+    return "light";
   }
 }
 

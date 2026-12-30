@@ -2,463 +2,353 @@
 
 import { useState } from "react";
 import {
-  AlertCircle,
-  AlertTriangle,
-  Building2,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Code2,
+  CircleDashed,
   Copy,
-  ExternalLink,
-  FolderGit2,
-  Layers,
 } from "lucide-react";
-import { CoverageRing } from "@/components/CoverageRing";
+import { EvidenceLink, SectionHeading } from "@/components/ui/primitives";
 import type { AnalysisBundle } from "@/lib/schemas";
-import { copyToClipboard, formatRelativeDate, languageColor } from "@/lib/utils";
+import { getRubric } from "@/lib/rubrics";
+import { copyToClipboard } from "@/lib/utils";
 
-function computeLanguageTotals(bundle: AnalysisBundle): Array<{ lang: string; bytes: number; pct: number }> {
-  const totals = new Map<string, number>();
-  for (const repo of bundle.snapshot.repositories) {
-    for (const [lang, bytes] of Object.entries(repo.languages ?? {})) {
-      totals.set(lang, (totals.get(lang) ?? 0) + bytes);
-    }
-  }
-  const sum = Array.from(totals.values()).reduce((a, b) => a + b, 0);
-  if (sum === 0) return [];
-  return Array.from(totals.entries())
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 7)
-    .map(([lang, bytes]) => ({ lang, bytes, pct: Math.max(1, Math.round((bytes * 100) / sum)) }));
-}
-
-export function OverviewTab({ bundle }: { bundle: AnalysisBundle }) {
+export function OverviewTab({
+  bundle,
+  onViewTab,
+}: {
+  bundle: AnalysisBundle;
+  onViewTab?: (tab: "learning") => void;
+}) {
   const { report, evidence, snapshot } = bundle;
-  const [expandedTemplates, setExpandedTemplates] = useState<Record<string, boolean>>({});
+  const rubric = getRubric(report.target_role);
+  const isPartial = report.collection_status === "partial";
+
+  const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
+  const [expandedExamples, setExpandedExamples] = useState<Record<string, boolean>>({});
+  const [showAllTech, setShowAllTech] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
 
-  const languages = computeLanguageTotals(bundle);
-  const toggleTemplate = (key: string) =>
-    setExpandedTemplates((prev) => ({ ...prev, [key]: !prev[key] }));
+  const unverifiedCount = report.requirements_total - report.requirements_met;
+  const coveragePct =
+    report.requirements_total > 0
+      ? Math.round((report.requirements_met / report.requirements_total) * 100)
+      : 0;
 
-  const handleCopy = async (key: string, text: string) => {
-    const ok = await copyToClipboard(text);
+  const strengthByReq = new Map(report.strengths.map((s) => [s.requirement, s]));
+  const gapByReq = new Map(report.gaps.map((g) => [g.requirement, g]));
+  const actionByReq = new Map(report.actions.map((a) => [a.requirement, a]));
+
+  const handleCopyTemplate = async (key: string, template: string) => {
+    const ok = await copyToClipboard(template);
     if (ok) {
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(null), 1600);
+      setCopyFailedKey(null);
+      window.setTimeout(() => setCopiedKey(null), 1800);
+    } else {
+      setCopyFailedKey(key);
+      window.setTimeout(() => setCopyFailedKey(null), 2500);
     }
   };
 
+  const visibleTech = showAllTech ? report.tech_stack : report.tech_stack.slice(0, 10);
+
   return (
-    <div className="space-y-6 animate-fade-up">
-      {/* Warning banner for partial collection */}
-      {report.collection_status === "partial" && report.warning && (
-        <div
-          className="flex items-start gap-3 rounded-xl border p-4 text-xs"
-          style={{
-            borderColor: "var(--warn-border)",
-            background: "var(--warn-soft)",
-            color: "var(--ink)",
-          }}
-        >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: "var(--warn)" }} />
+    <div className="space-y-8 animate-fade-in">
+      {/* Primary Summary */}
+      <section className="surface-card p-5 sm:p-6" aria-labelledby="requirements-summary-heading">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <p className="font-semibold" style={{ color: "var(--warn)" }}>
-              Partial inspection notice
-            </p>
-            <p className="mt-0.5 leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              {report.warning} Unverified requirements mean no proof was found in the available
-              data — never that the developer lacks the skill.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {/* Summary Grid */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="surface-card flex flex-col items-center gap-5 p-6 sm:flex-row lg:col-span-7">
-          <CoverageRing met={report.requirements_met} total={report.requirements_total} />
-          <div className="min-w-0 text-center sm:text-left">
-            <span
-              className="chip font-mono text-[10px] uppercase tracking-wider"
-              style={{
-                background:
-                  report.requirements_met === report.requirements_total
-                    ? "var(--verified-soft)"
-                    : "var(--accent-soft)",
-                color:
-                  report.requirements_met === report.requirements_total
-                    ? "var(--verified)"
-                    : "var(--accent)",
-                border: `1px solid ${
-                  report.requirements_met === report.requirements_total
-                    ? "var(--verified-border)"
-                    : "var(--accent-border)"
-                }`,
-              }}
-            >
-              {report.alignment_label}
-            </span>
-            <h2 className="mt-2.5 text-xl font-bold tracking-tight">
-              {report.requirements_met} of {report.requirements_total} rubric requirements evidenced
+            <h2 id="requirements-summary-heading" className="text-[14px] font-medium" style={{ color: "var(--ink-secondary)" }}>
+              Role requirements
             </h2>
-            <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-              Transparent coverage count derived solely from {evidence.repositories_analyzed}{" "}
-              inspected public {evidence.repositories_analyzed === 1 ? "repository" : "repositories"}.
-              Not a universal developer score.
+            <p className="mt-1 text-[24px] font-semibold tracking-tight tabular-nums sm:text-[28px]">
+              {report.requirements_met} of {report.requirements_total} requirements evidenced
             </p>
-            <div className="mt-3 flex flex-wrap justify-center gap-2 font-mono text-[10px] sm:justify-start" style={{ color: "var(--ink-muted)" }}>
-              <span className="rounded px-1.5 py-0.5" style={{ background: "var(--surface-2)" }}>
-                rubric: {report.rubric_version}
-              </span>
-              <span className="rounded px-1.5 py-0.5" style={{ background: "var(--surface-2)" }}>
-                analyzer: {report.analyzer_version}
-              </span>
-            </div>
+            <p className="mt-1 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+              Based on {evidence.repositories_analyzed} inspected public{" "}
+              {evidence.repositories_analyzed === 1 ? "repository" : "repositories"}.{" "}
+              {unverifiedCount > 0
+                ? `${unverifiedCount} not verified yet. `
+                : ""}
+              This measures available public evidence for this role — not a universal score.
+            </p>
           </div>
-        </div>
-
-        {/* Context card: Tech stack + Languages + Orgs */}
-        <div className="surface-card flex flex-col justify-between gap-4 p-5 lg:col-span-5">
-          <div>
-            <div className="mb-2.5 flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider font-mono" style={{ color: "var(--ink-muted)" }}>
-                <Layers className="h-3.5 w-3.5" />
-                Detected Stack
-              </h3>
-              <span className="text-[10px]" style={{ color: "var(--ink-muted)" }}>
-                from manifests & paths
-              </span>
-            </div>
-            {report.tech_stack.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {report.tech_stack.map((tech) => (
-                  <span
-                    key={tech}
-                    className="chip border font-mono text-[11px]"
-                    style={{
-                      borderColor: "var(--border-strong)",
-                      background: "var(--surface-2)",
-                      color: "var(--ink)",
-                    }}
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs" style={{ color: "var(--ink-muted)" }}>
-                No recognized manifest dependencies found in inspected repositories.
-              </p>
-            )}
-          </div>
-
-          {languages.length > 0 && (
-            <div>
-              <div className="mb-1.5 flex items-center justify-between text-[10px]" style={{ color: "var(--ink-muted)" }}>
-                <span className="font-mono uppercase tracking-wider">Languages</span>
-                <span>context only · never scored</span>
-              </div>
-              <div className="flex h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--surface-3)" }}>
-                {languages.map((l) => (
-                  <div
-                    key={l.lang}
-                    style={{ width: `${l.pct}%`, background: languageColor(l.lang) }}
-                    title={`${l.lang}: ${l.pct}%`}
-                  />
-                ))}
-              </div>
-              <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
-                {languages.slice(0, 5).map((l) => (
-                  <span key={l.lang} className="inline-flex items-center gap-1.5" style={{ color: "var(--ink-secondary)" }}>
-                    <span className="h-2 w-2 rounded-full" style={{ background: languageColor(l.lang) }} />
-                    <span>{l.lang}</span>
-                    <span className="font-mono text-[10px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
-                      {l.pct}%
-                    </span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {snapshot.organizations.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 border-t pt-3" style={{ borderColor: "var(--border)" }}>
-              <Building2 className="h-3.5 w-3.5" style={{ color: "var(--ink-muted)" }} />
-              {snapshot.organizations.slice(0, 6).map((org) => (
-                <a
-                  key={org}
-                  href={`https://github.com/${org}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-mono text-[11px] hover:underline"
-                  style={{ color: "var(--accent)" }}
-                >
-                  @{org}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Evidence Matrix Strip */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* VERIFIED STRENGTHS */}
-        <section className="space-y-3 lg:col-span-6">
-          <div className="flex items-center justify-between">
-            <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <CheckCircle2 className="h-4 w-4" style={{ color: "var(--verified)" }} />
-              Verified strengths
-              <span className="font-mono text-xs font-normal" style={{ color: "var(--ink-muted)" }}>
-                ({report.strengths.length})
-              </span>
-            </h3>
-          </div>
-
-          {report.strengths.length === 0 ? (
-            <div className="surface-card p-6 text-center text-xs" style={{ color: "var(--ink-muted)" }}>
-              No rubric requirements were matched by inspected repository files for this role.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {report.strengths.map((s) => (
-                <article key={s.requirement} className="surface-card p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <span
-                        className="font-mono text-[10px] uppercase tracking-wider"
-                        style={{ color: "var(--verified)" }}
-                      >
-                        {s.requirement}
-                      </span>
-                      <h4 className="mt-0.5 text-sm font-semibold">{s.title}</h4>
-                    </div>
-                    <span
-                      className="chip shrink-0 font-mono text-[10px]"
-                      style={{
-                        background: "var(--verified-soft)",
-                        color: "var(--verified)",
-                        border: "1px solid var(--verified-border)",
-                      }}
-                    >
-                      {s.repositories.length} {s.repositories.length === 1 ? "repo" : "repos"}
-                    </span>
-                  </div>
-                  <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                    {s.summary}
-                  </p>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {s.sources.slice(0, 6).map((src) => (
-                      <a
-                        key={`${src.repository}/${src.path}`}
-                        href={src.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex max-w-full items-center gap-1.5 rounded-md border px-2 py-1 font-mono text-[10px] transition-colors hover:border-[var(--accent-border)]"
-                        style={{
-                          borderColor: "var(--border)",
-                          background: "var(--surface-2)",
-                          color: "var(--ink-secondary)",
-                        }}
-                      >
-                        <span className="truncate max-w-[210px]">
-                          <span style={{ color: "var(--ink-muted)" }}>{src.repository.split("/")[1]}/</span>
-                          <span style={{ color: "var(--ink)" }}>{src.path}</span>
-                        </span>
-                        <ExternalLink className="h-2.5 w-2.5 shrink-0" style={{ color: "var(--accent)" }} />
-                      </a>
-                    ))}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* GAPS & PRIORITIZED ACTIONS */}
-        <section className="space-y-3 lg:col-span-6">
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <AlertCircle className="h-4 w-4" style={{ color: "var(--warn)" }} />
-            Gaps & starter blueprints
-            <span className="font-mono text-xs font-normal" style={{ color: "var(--ink-muted)" }}>
-              ({report.actions.length})
-            </span>
-          </h3>
-
-          {report.actions.length === 0 ? (
-            <div
-              className="rounded-xl border p-6 text-center text-xs"
-              style={{
-                borderColor: "var(--verified-border)",
-                background: "var(--verified-soft)",
-                color: "var(--verified)",
-              }}
+          {unverifiedCount > 0 && onViewTab && (
+            <button
+              type="button"
+              onClick={() => onViewTab("learning")}
+              className="btn-secondary shrink-0 px-3.5 text-[13px] cursor-pointer"
             >
-              Every requirement in <strong>{report.rubric_version}</strong> is evidenced by public repository files.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {report.actions.map((action) => {
-                const isOpen = Boolean(expandedTemplates[action.requirement]);
-                return (
-                  <article key={action.requirement} className="surface-card p-4">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <span className="font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--warn)" }}>
-                          priority #{action.priority} · {action.requirement}
-                        </span>
-                        <h4 className="mt-0.5 text-sm font-semibold">{action.title}</h4>
-                      </div>
-                    </div>
-                    <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                      {action.rationale}
-                    </p>
-                    <div className="mt-2.5 flex flex-wrap gap-1.5">
-                      {action.evidence_needed.map((ev) => (
+              View learning plan
+            </button>
+          )}
+        </div>
+
+        {/* Clean horizontal coverage bar */}
+        <div
+          className="mt-4 h-2.5 w-full overflow-hidden rounded-full"
+          style={{ background: "var(--surface-3)" }}
+          role="progressbar"
+          aria-valuenow={report.requirements_met}
+          aria-valuemin={0}
+          aria-valuemax={report.requirements_total}
+          aria-label={`${report.requirements_met} of ${report.requirements_total} requirements evidenced`}
+        >
+          <div
+            className="h-full rounded-full"
+            style={{
+              width: `${coveragePct}%`,
+              background:
+                report.requirements_met === report.requirements_total
+                  ? "var(--verified)"
+                  : "var(--accent)",
+              transition: "width 240ms cubic-bezier(0.23, 1, 0.32, 1)",
+            }}
+          />
+        </div>
+      </section>
+
+      {/* Single Ordered Requirements List */}
+      <section aria-labelledby="ordered-requirements-heading">
+        <SectionHeading
+          id="ordered-requirements-heading"
+          title="Requirement checklist"
+          description="Ordered as defined for this target role. Verified items link directly to supporting GitHub files."
+        />
+
+        <div className="surface-card mt-4 divide-y overflow-hidden" style={{ borderColor: "var(--border)" }}>
+          {rubric.requirements.map((req, idx) => {
+            const strength = strengthByReq.get(req.key);
+            const gap = gapByReq.get(req.key);
+            const action = actionByReq.get(req.key);
+            const verified = Boolean(strength);
+            const showAllSrc = Boolean(expandedSources[req.key]);
+            const showExample = Boolean(expandedExamples[req.key]);
+            const sources = strength?.sources ?? [];
+            const extraSourcesCount = Math.max(0, sources.length - 1);
+
+            return (
+              <article key={req.key} className="p-4 sm:p-5">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="mt-0.5 font-mono text-[12px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="text-[15px] font-semibold" style={{ color: "var(--ink)" }}>
+                          {req.title}
+                        </h3>
                         <span
-                          key={ev}
-                          className="rounded-md px-2 py-0.5 font-mono text-[10px]"
-                          style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}
+                          className="chip border"
+                          style={{
+                            background: verified ? "var(--verified-soft)" : isPartial ? "var(--warn-soft)" : "var(--surface-2)",
+                            color: verified ? "var(--verified)" : isPartial ? "var(--warn)" : "var(--ink-secondary)",
+                            borderColor: verified ? "var(--verified-border)" : isPartial ? "var(--warn-border)" : "var(--border)",
+                          }}
                         >
-                          needs: {ev}
+                          {verified ? (
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          ) : (
+                            <CircleDashed className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {verified
+                            ? "Verified"
+                            : isPartial
+                              ? "Not verified in available data"
+                              : "Not verified"}
                         </span>
-                      ))}
-                    </div>
+                      </div>
 
-                    {action.template && (
-                      <div className="mt-3 border-t pt-3" style={{ borderColor: "var(--border)" }}>
-                        <button
-                          type="button"
-                          onClick={() => toggleTemplate(action.requirement)}
-                          className="flex w-full items-center justify-between text-xs font-medium cursor-pointer"
-                          style={{ color: "var(--accent)" }}
-                        >
-                          <span className="inline-flex items-center gap-1.5">
-                            <Code2 className="h-3.5 w-3.5" />
-                            {isOpen ? "Hide starter blueprint" : "View starter blueprint"}
-                          </span>
-                          {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-                        </button>
+                      <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                        {verified ? strength!.summary : gap?.explanation ?? req.description}
+                      </p>
 
-                        {isOpen && (
-                          <div className="mt-2.5 space-y-2 animate-fade-up">
-                            {action.solution && (
-                              <p className="text-[11px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                                {action.solution}
-                              </p>
-                            )}
-                            <div
-                              className="relative overflow-hidden rounded-lg border"
-                              style={{ borderColor: "var(--border-strong)", background: "var(--bg)" }}
-                            >
+                      {/* Verified source links — 1 by default + disclosure */}
+                      {verified && sources.length > 0 && (
+                        <div className="mt-3 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <EvidenceLink source={sources[0]} />
+                            {extraSourcesCount > 0 && (
                               <button
                                 type="button"
-                                onClick={() => handleCopy(action.requirement, action.template!)}
-                                className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-md border px-2 py-1 font-mono text-[10px] cursor-pointer"
-                                style={{
-                                  borderColor: "var(--border-strong)",
-                                  background: "var(--surface-2)",
-                                  color: copiedKey === action.requirement ? "var(--verified)" : "var(--ink-secondary)",
-                                }}
+                                onClick={() =>
+                                  setExpandedSources((p) => ({ ...p, [req.key]: !p[req.key] }))
+                                }
+                                aria-expanded={showAllSrc}
+                                className="inline-flex min-h-[32px] items-center gap-1 rounded-lg px-2 text-[12px] font-medium underline underline-offset-4 cursor-pointer"
+                                style={{ color: "var(--accent)" }}
                               >
-                                {copiedKey === action.requirement ? (
-                                  <>
-                                    <Check className="h-3 w-3" /> Copied
-                                  </>
+                                {showAllSrc
+                                  ? "Show fewer sources"
+                                  : `View ${extraSourcesCount} more ${extraSourcesCount === 1 ? "source" : "sources"}`}
+                              </button>
+                            )}
+                          </div>
+                          {showAllSrc && extraSourcesCount > 0 && (
+                            <div className="flex flex-wrap gap-2 pt-0.5">
+                              {sources.slice(1).map((src) => (
+                                <EvidenceLink key={`${src.repository}/${src.path}`} source={src} />
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Unverified guidance & optional starter example */}
+                      {!verified && action && (
+                        <div className="mt-3 space-y-2">
+                          <p className="text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                            <strong style={{ color: "var(--ink)" }}>What to add:</strong>{" "}
+                            {action.evidence_needed.join(", ")}.
+                          </p>
+
+                          {action.template && (
+                            <div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedExamples((p) => ({ ...p, [req.key]: !p[req.key] }))
+                                }
+                                aria-expanded={showExample}
+                                className="inline-flex min-h-[36px] items-center gap-1.5 text-[13px] font-medium underline underline-offset-4 cursor-pointer"
+                                style={{ color: "var(--accent)" }}
+                              >
+                                {showExample ? "Hide starter example" : "View starter example"}
+                                {showExample ? (
+                                  <ChevronUp className="h-4 w-4" aria-hidden="true" />
                                 ) : (
-                                  <>
-                                    <Copy className="h-3 w-3" /> Copy
-                                  </>
+                                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
                                 )}
                               </button>
-                              <pre className="overflow-x-auto p-3.5 pr-20 font-mono text-[11px] leading-relaxed" style={{ color: "var(--ink)" }}>
-                                <code>{action.template}</code>
-                              </pre>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      </div>
 
-      {/* INSPECTED REPOSITORIES */}
-      <section className="surface-card overflow-hidden">
-        <div className="flex items-center justify-between border-b px-5 py-3.5" style={{ borderColor: "var(--border)" }}>
-          <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider font-mono" style={{ color: "var(--ink-muted)" }}>
-            <FolderGit2 className="h-3.5 w-3.5" />
-            Inspected repositories ({snapshot.repositories.length})
-          </h3>
-          <span className="text-[11px]" style={{ color: "var(--ink-muted)" }}>
-            non-fork · non-archived · bounded to 10
-          </span>
-        </div>
-        {snapshot.repositories.length === 0 ? (
-          <p className="p-5 text-xs" style={{ color: "var(--ink-muted)" }}>
-            No eligible public repositories found for inspection.
-          </p>
-        ) : (
-          <div className="divide-y" style={{ borderColor: "var(--border)" }}>
-            {snapshot.repositories.map((repo) => {
-              const insp = snapshot.inspections.find((i) => i.repository_full_name === repo.full_name);
-              const evidenceCount = evidence.items.filter((e) => e.repository === repo.full_name).length;
-              return (
-                <div
-                  key={repo.id}
-                  className="flex flex-col justify-between gap-2 px-5 py-3.5 sm:flex-row sm:items-center"
-                  style={{ borderColor: "var(--border)" }}
-                >
-                  <div className="min-w-0">
-                    <a
-                      href={repo.html_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold hover:underline"
-                      style={{ color: "var(--accent)" }}
-                    >
-                      {repo.name}
-                      <ExternalLink className="h-3 w-3 opacity-70" />
-                    </a>
-                    {repo.description && (
-                      <p className="mt-0.5 truncate max-w-xl text-xs" style={{ color: "var(--ink-secondary)" }}>
-                        {repo.description}
-                      </p>
-                    )}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 shrink-0 text-[11px]">
-                    {repo.language && (
-                      <span className="inline-flex items-center gap-1" style={{ color: "var(--ink-secondary)" }}>
-                        <span className="h-2 w-2 rounded-full" style={{ background: languageColor(repo.language) }} />
-                        {repo.language}
-                      </span>
-                    )}
-                    <span className="font-mono text-[10px] rounded px-1.5 py-0.5" style={{ background: "var(--surface-2)", color: "var(--ink-muted)" }}>
-                      {insp ? `${insp.file_paths.length} files` : "skipped"}
-                    </span>
-                    <span
-                      className="font-mono text-[10px] rounded px-1.5 py-0.5"
-                      style={{
-                        background: evidenceCount > 0 ? "var(--verified-soft)" : "var(--surface-2)",
-                        color: evidenceCount > 0 ? "var(--verified)" : "var(--ink-muted)",
-                      }}
-                    >
-                      {evidenceCount} {evidenceCount === 1 ? "signal" : "signals"}
-                    </span>
-                    <span className="text-[10px]" style={{ color: "var(--ink-muted)" }}>
-                      {formatRelativeDate(repo.pushed_at ?? repo.updated_at)}
-                    </span>
+                              {showExample && (
+                                <div className="surface-inset mt-2 space-y-2.5 p-3.5 animate-fade-in">
+                                  <p className="text-[12px]" style={{ color: "var(--ink-secondary)" }}>
+                                    Suggested starter example{action.solution ? ` — ${action.solution}` : "."}
+                                  </p>
+                                  <div
+                                    className="relative overflow-hidden rounded-lg border"
+                                    style={{ borderColor: "var(--border-strong)", background: "var(--bg)" }}
+                                  >
+                                    <button
+                                      type="button"
+                                      onClick={() => handleCopyTemplate(req.key, action.template!)}
+                                      className="btn-secondary absolute right-2 top-2 min-h-[32px] px-2.5 text-[12px] cursor-pointer"
+                                    >
+                                      {copiedKey === req.key ? (
+                                        <>
+                                          <Check className="h-3.5 w-3.5" style={{ color: "var(--verified)" }} aria-hidden="true" />
+                                          Copied
+                                        </>
+                                      ) : copyFailedKey === req.key ? (
+                                        "Copy failed"
+                                      ) : (
+                                        <>
+                                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                                          Copy
+                                        </>
+                                      )}
+                                    </button>
+                                    <pre
+                                      className="overflow-x-auto p-3.5 pr-24 font-mono text-[12px] leading-relaxed"
+                                      style={{ color: "var(--ink)" }}
+                                    >
+                                      <code>{action.template}</code>
+                                    </pre>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              );
-            })}
+              </article>
+            );
+          })}
+        </div>
+
+        <details className="mt-3 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+          <summary className="cursor-pointer py-1 font-medium hover:underline underline-offset-4">
+            Technical details
+          </summary>
+          <div className="surface-inset mt-2 space-y-1 p-3 font-mono text-[12px]">
+            <p>rubric_version: {report.rubric_version}</p>
+            <p>analyzer_version: {report.analyzer_version}</p>
+            <p>report_version: {report.report_version}</p>
+            <p>
+              requirement_keys: {rubric.requirements.map((r) => r.key).join(", ")}
+            </p>
+          </div>
+        </details>
+      </section>
+
+      {/* Secondary context: Detected technologies */}
+      <section className="surface-card p-5" aria-label="Detected technologies">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16px] font-semibold">Detected technologies</h2>
+            <p className="mt-0.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              Found in inspected manifests and file paths. Context only.
+            </p>
+          </div>
+          {snapshot.organizations.length > 0 && (
+            <div className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              <span>Organizations: </span>
+              <span className="inline-flex flex-wrap gap-x-2">
+                {snapshot.organizations.slice(0, 6).map((org) => (
+                  <a
+                    key={org}
+                    href={`https://github.com/${org}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono hover:underline underline-offset-2"
+                    style={{ color: "var(--link)" }}
+                  >
+                    @{org}
+                  </a>
+                ))}
+              </span>
+            </div>
+          )}
+        </div>
+        {report.tech_stack.length === 0 ? (
+          <p className="mt-3 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+            No recognized dependencies were detected in inspected repositories.
+          </p>
+        ) : (
+          <div className="mt-3 space-y-2.5">
+            <div className="flex flex-wrap gap-1.5">
+              {visibleTech.map((tech) => (
+                <span
+                  key={tech}
+                  className="chip border"
+                  style={{
+                    borderColor: "var(--border)",
+                    background: "var(--surface-2)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+            {report.tech_stack.length > 10 && (
+              <button
+                type="button"
+                onClick={() => setShowAllTech((v) => !v)}
+                className="text-[12px] font-medium underline underline-offset-4 cursor-pointer"
+                style={{ color: "var(--link)" }}
+              >
+                {showAllTech ? "Show fewer" : `Show all (${report.tech_stack.length})`}
+              </button>
+            )}
           </div>
         )}
       </section>

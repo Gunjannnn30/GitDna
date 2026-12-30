@@ -33,7 +33,7 @@ function uniqueSources(items: EvidenceItem[]): EvidenceSource[] {
 }
 
 export function alignmentLabel(requirementsMet: number, requirementsTotal: number): string {
-  if (requirementsMet === requirementsTotal) return "Well-evidenced role alignment";
+  if (requirementsMet === requirementsTotal) return "Requirements evidenced";
   if (requirementsMet >= Math.max(1, Math.floor(requirementsTotal / 2))) {
     return "Developing role alignment";
   }

@@ -1,178 +1,200 @@
 "use client";
 
-import { CheckSquare, ExternalLink, GraduationCap, Radio, Target } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
+import { SectionHeading, StatusNotice } from "@/components/ui/primitives";
 import { generateLearningPlan } from "@/lib/learning";
 import type { AnalysisBundle } from "@/lib/schemas";
 
-export function LearningPlanTab({ bundle }: { bundle: AnalysisBundle }) {
+export function LearningPlanTab({
+  bundle,
+  onOpenOverview,
+}: {
+  bundle: AnalysisBundle;
+  onOpenOverview?: () => void;
+}) {
   const plan = generateLearningPlan(bundle.report);
-  const roleGaps = plan.recommendations.filter((r) => r.kind === "role_gap");
-  const signals = plan.recommendations.filter((r) => r.kind === "market_signal");
+  const gaps = plan.recommendations.filter((r) => r.kind === "role_gap");
+  const readings = plan.recommendations.filter((r) => r.kind === "market_signal");
+  const isPartial = bundle.status === "partial";
+
+  const [expanded, setExpanded] = useState<Record<number, boolean>>(() =>
+    gaps.length > 0 ? { [gaps[0].priority]: true } : {},
+  );
 
   return (
-    <div className="space-y-6 animate-fade-up">
-      <div className="surface-card flex flex-wrap items-center justify-between gap-4 p-5">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-semibold">
-            <GraduationCap className="h-4 w-4" style={{ color: "var(--accent)" }} />
-            Actionable learning roadmap
-          </h3>
-          <p className="mt-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-            Maps every unverified requirement into concrete learning outcomes, a focused portfolio
-            brief, and the exact repository artifacts needed to verify it.
-          </p>
-        </div>
-        <span
-          className="chip font-mono text-[10px]"
-          style={{ background: "var(--surface-2)", color: "var(--ink-muted)", border: "1px solid var(--border)" }}
-        >
-          {plan.generator_version}
-        </span>
-      </div>
+    <div className="space-y-8 animate-fade-in">
+      <SectionHeading
+        title="Next steps for this role"
+        description={
+          gaps.length === 0
+            ? "All requirements have public evidence for this role."
+            : `${gaps.length} ${gaps.length === 1 ? "requirement does" : "requirements do"} not yet have public evidence.`
+        }
+        aside={
+          onOpenOverview && (
+            <button
+              type="button"
+              onClick={onOpenOverview}
+              className="btn-secondary min-h-[36px] px-3 text-[13px] cursor-pointer"
+            >
+              Back to requirements
+            </button>
+          )
+        }
+      />
 
-      {roleGaps.length === 0 ? (
-        <div
-          className="rounded-xl border p-6 text-center text-xs"
-          style={{
-            borderColor: "var(--verified-border)",
-            background: "var(--verified-soft)",
-            color: "var(--verified)",
-          }}
-        >
-          Zero unverified role requirements remain for this rubric. Explore the dated market
-          signal below for next-level stretch work.
+      {isPartial && (
+        <StatusNotice tone="warning" title="Check inspection coverage first">
+          Some repositories could not be checked during this run. Before starting new portfolio
+          projects, try a live refresh or confirm whether those artifacts already exist in skipped
+          repositories.
+        </StatusNotice>
+      )}
+
+      {gaps.length > 0 ? (
+        <div className="surface-card divide-y overflow-hidden" style={{ borderColor: "var(--border)" }}>
+          {gaps.map((item) => {
+            const isOpen = Boolean(expanded[item.priority]);
+            return (
+              <article key={item.priority} className="p-4 sm:p-5">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setExpanded((p) => ({ ...p, [item.priority]: !p[item.priority] }))
+                  }
+                  aria-expanded={isOpen}
+                  className="flex w-full items-start justify-between gap-4 text-left cursor-pointer"
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className="mt-0.5 font-mono text-[12px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
+                      {String(item.priority).padStart(2, "0")}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold" style={{ color: "var(--ink)" }}>
+                        {item.title}
+                      </h3>
+                      <p className="mt-0.5 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                        {item.rationale}
+                      </p>
+                    </div>
+                  </div>
+                  {isOpen ? (
+                    <ChevronUp className="mt-1 h-4 w-4 shrink-0" style={{ color: "var(--ink-muted)" }} aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="mt-1 h-4 w-4 shrink-0" style={{ color: "var(--ink-muted)" }} aria-hidden="true" />
+                  )}
+                </button>
+
+                {isOpen && (
+                  <div className="mt-4 grid gap-4 border-t pt-4 pl-0 sm:pl-7 md:grid-cols-3" style={{ borderColor: "var(--border)" }}>
+                    <div>
+                      <h4 className="text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                        What to learn
+                      </h4>
+                      <ul className="mt-2 space-y-1.5 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                        {item.learning_outcomes.map((o) => (
+                          <li key={o}>• {o}</li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div>
+                      <h4 className="text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                        Project idea
+                      </h4>
+                      <p className="mt-2 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                        {item.project_brief}
+                      </p>
+                    </div>
+
+                    <div>
+                      <h4 className="text-[12px] font-semibold" style={{ color: "var(--ink)" }}>
+                        Evidence to publish
+                      </h4>
+                      <ul className="mt-2 space-y-1.5 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                        {item.evidence_to_publish.map((a) => (
+                          <li key={a}>• {a}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {roleGaps.map((item) => (
-            <article key={item.priority} className="surface-card flex flex-col justify-between p-5">
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="chip font-mono text-[10px] uppercase tracking-wider"
-                    style={{ background: "var(--warn-soft)", color: "var(--warn)" }}
-                  >
-                    Step #{item.priority} · role gap
+        <StatusNotice tone="verified" title="All requirements have public evidence for this role.">
+          No unverified items remain on this checklist. The optional industry reading below offers
+          further ideas — it does not indicate a gap.
+        </StatusNotice>
+      )}
+
+      {/* Separately labeled dated reading */}
+      {readings.length > 0 && (
+        <section aria-labelledby="optional-reading-heading" className="space-y-3">
+          <SectionHeading
+            id="optional-reading-heading"
+            title="Optional industry reading"
+            description="Dated external context — never treated as verified developer evidence."
+          />
+
+          {readings.map((sig) => (
+            <article key={sig.title} className="surface-card p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[16px] font-semibold">{sig.title}</h3>
+                {sig.reviewed_on && (
+                  <span className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+                    Reviewed {sig.reviewed_on}
                   </span>
-                </div>
-                <h4 className="mt-2.5 text-sm font-bold">{item.title}</h4>
-                <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                  {item.rationale}
-                </p>
+                )}
+              </div>
+              <p className="mt-2 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                {sig.rationale}
+              </p>
 
-                <div className="surface-inset mt-4 p-3">
-                  <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--accent)" }}>
-                    <Target className="h-3 w-3" />
-                    Portfolio project brief
-                  </div>
-                  <p className="text-xs leading-relaxed">{item.project_brief}</p>
-                </div>
-
-                <div className="mt-4">
-                  <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                    Learning outcomes
-                  </p>
-                  <ul className="space-y-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-                    {item.learning_outcomes.map((o) => (
-                      <li key={o} className="flex items-start gap-2">
-                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ background: "var(--accent)" }} />
-                        <span>{o}</span>
-                      </li>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div>
+                  <h4 className="text-[12px] font-semibold">Suggested topics</h4>
+                  <ul className="mt-1.5 space-y-1 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                    {sig.learning_outcomes.map((o) => (
+                      <li key={o}>• {o}</li>
                     ))}
                   </ul>
                 </div>
-              </div>
-
-              <div className="mt-4 border-t pt-3" style={{ borderColor: "var(--border)" }}>
-                <p className="mb-2 flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--verified)" }}>
-                  <CheckSquare className="h-3 w-3" />
-                  Artifacts to publish as proof
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {item.evidence_to_publish.map((a) => (
-                    <span
-                      key={a}
-                      className="rounded-md px-2 py-0.5 font-mono text-[10px]"
-                      style={{ background: "var(--surface-2)", color: "var(--ink-secondary)" }}
+                <div>
+                  <h4 className="text-[12px] font-semibold">Optional project idea</h4>
+                  <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                    {sig.project_brief}
+                  </p>
+                  {sig.source_url && (
+                    <a
+                      href={sig.source_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-3 inline-flex items-center gap-1.5 text-[13px] font-medium underline underline-offset-4"
+                      style={{ color: "var(--accent)" }}
                     >
-                      {a}
-                    </span>
-                  ))}
+                      Source: {sig.source_label ?? "Reference"}
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  )}
                 </div>
               </div>
             </article>
           ))}
-        </div>
+        </section>
       )}
 
-      {/* Separately labeled dated market signals */}
-      {signals.map((sig) => (
-        <article
-          key={sig.title}
-          className="rounded-xl border p-5 sm:p-6"
-          style={{
-            borderColor: "var(--accent-border)",
-            background: "var(--accent-soft)",
-          }}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span
-              className="chip font-mono text-[10px] uppercase tracking-wider"
-              style={{
-                background: "var(--surface)",
-                color: "var(--accent)",
-                border: "1px solid var(--accent-border)",
-              }}
-            >
-              <Radio className="h-3 w-3" />
-              Dated market signal · not evidence
-            </span>
-            {sig.reviewed_on && (
-              <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
-                reviewed {sig.reviewed_on}
-              </span>
-            )}
-          </div>
-
-          <h4 className="mt-3 text-base font-bold">{sig.title}</h4>
-          <p className="mt-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            {sig.rationale}
-          </p>
-
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                Suggested focus areas
-              </p>
-              <ul className="space-y-1 text-xs" style={{ color: "var(--ink-secondary)" }}>
-                {sig.learning_outcomes.map((o) => (
-                  <li key={o}>• {o}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <p className="mb-1.5 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                Stretch project
-              </p>
-              <p className="text-xs leading-relaxed" style={{ color: "var(--ink)" }}>
-                {sig.project_brief}
-              </p>
-              {sig.source_url && (
-                <a
-                  href={sig.source_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="mt-2.5 inline-flex items-center gap-1 text-xs font-medium hover:underline"
-                  style={{ color: "var(--accent)" }}
-                >
-                  Source: {sig.source_label ?? "Reference"}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              )}
-            </div>
-          </div>
-        </article>
-      ))}
+      <details className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+        <summary className="cursor-pointer py-1 font-medium hover:underline underline-offset-4">
+          Technical details
+        </summary>
+        <div className="surface-inset mt-2 p-3 font-mono text-[12px]">
+          generator_version: {plan.generator_version}
+        </div>
+      </details>
     </div>
   );
 }

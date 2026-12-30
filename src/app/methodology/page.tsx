@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, BookOpen, CheckCircle2, ShieldCheck } from "lucide-react";
+import { SectionHeading } from "@/components/ui/primitives";
 import { listRubrics } from "@/lib/rubrics";
 import type { SupportedRole } from "@/lib/schemas";
 
@@ -11,127 +11,173 @@ export default function MethodologyPage() {
   const active = rubrics.find((r) => r.role === selected) ?? rubrics[0];
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8 max-w-3xl">
-        <p className="font-mono text-[11px] uppercase tracking-widest" style={{ color: "var(--accent)" }}>
-          Transparency & Rubrics
-        </p>
-        <h1 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-3xl">
-          How GitDNA verifies engineering evidence
+        <h1 className="font-headline text-[28px] font-semibold tracking-[-0.5px] sm:text-[34px]">
+          How evidence is checked
         </h1>
-        <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-          Every conclusion in GitDNA is deterministic and reproducible. Given the same repository
-          snapshot and rubric version, the analyzer produces the exact same report — with zero LLM
-          hallucinations and zero vanity activity scores.
+        <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+          GitDNA uses deterministic rules to check public repository files. Given the same snapshot
+          and role checklist, it always produces the same result.
         </p>
       </div>
 
-      {/* Policy cards */}
-      <div className="mb-8 grid gap-4 md:grid-cols-2">
+      {/* Three plain steps */}
+      <section className="mb-8 grid gap-4 md:grid-cols-3" aria-label="How checking works">
         <div className="surface-card p-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <ShieldCheck className="h-4 w-4" style={{ color: "var(--verified)" }} />
-            Bounded inspection contract
-          </h2>
-          <ul className="mt-3 space-y-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            <li>• Up to 10 recent non-fork, non-archived owner repositories per analysis.</li>
-            <li>• Up to 5,000 file paths per repository tree, read recursively.</li>
-            <li>• Up to 2 manifests per repo (<code className="font-mono">pyproject.toml</code>, <code className="font-mono">requirements.txt</code>, <code className="font-mono">Pipfile</code>, <code className="font-mono">package.json</code>).</li>
-            <li>• Every verified claim links directly to its public GitHub blob URL.</li>
-            <li>• Any failed repository fetch marks the report <code className="font-mono">partial</code> with a visible warning.</li>
-          </ul>
+          <span className="font-mono text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            Step 1
+          </span>
+          <h2 className="mt-1 text-[16px] font-semibold">Inspect public repositories</h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            Selects up to 10 recent owned, non-fork, non-archived repositories and reads their file
+            trees and common dependency manifests.
+          </p>
         </div>
+        <div className="surface-card p-5">
+          <span className="font-mono text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            Step 2
+          </span>
+          <h2 className="mt-1 text-[16px] font-semibold">Match files to role requirements</h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            Checks whether each requirement in the selected role checklist is supported by real
+            source files, tests, workflows, or declared dependencies.
+          </p>
+        </div>
+        <div className="surface-card p-5">
+          <span className="font-mono text-[12px]" style={{ color: "var(--ink-muted)" }}>
+            Step 3
+          </span>
+          <h2 className="mt-1 text-[16px] font-semibold">Link each finding to its source</h2>
+          <p className="mt-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            Verified requirements include direct GitHub links to the exact files found. Failed
+            fetches mark a report partial rather than guessing.
+          </p>
+        </div>
+      </section>
 
-        <div className="surface-card p-5">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            <Ban className="h-4 w-4" style={{ color: "var(--warn)" }} />
-            Explicitly excluded signals
-          </h2>
-          <ul className="mt-3 space-y-1.5 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-            <li>• Total commit counts, green-square streaks, or push frequency.</li>
-            <li>• GitHub stars, forks, followers, or repository popularity.</li>
-            <li>• Self-declared bio text or unverified CV claims.</li>
-            <li>• Private repositories or OAuth write scopes.</li>
-            <li>• Autonomous candidate acceptance or rejection decisions.</li>
+      {/* Expandable limits & exclusions */}
+      <div className="mb-8 grid gap-4 md:grid-cols-2">
+        <details className="surface-card p-5" open>
+          <summary className="cursor-pointer text-[15px] font-semibold">
+            What GitDNA checks
+          </summary>
+          <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            <li>• Up to 10 recent owned, non-fork, non-archived public repositories.</li>
+            <li>• Up to 5,000 file paths per repository tree.</li>
+            <li>
+              • Up to 2 manifests per repository (<code className="font-mono text-[12px]">pyproject.toml</code>,{" "}
+              <code className="font-mono text-[12px]">requirements*.txt</code>,{" "}
+              <code className="font-mono text-[12px]">Pipfile</code>,{" "}
+              <code className="font-mono text-[12px]">package.json</code>), up to 100 KB each.
+            </li>
+            <li>• Public commits from up to 5 recent repositories and recent public events.</li>
+            <li>• Every verified claim links directly to its public GitHub file URL.</li>
           </ul>
-        </div>
+        </details>
+
+        <details className="surface-card p-5" open>
+          <summary className="cursor-pointer text-[15px] font-semibold">
+            What GitDNA does not score
+          </summary>
+          <ul className="mt-3 space-y-1.5 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+            <li>• Total commit counts, contribution streaks, or push frequency.</li>
+            <li>• Stars, forks, followers, or repository popularity.</li>
+            <li>• Self-reported bio text or unverified CV statements.</li>
+            <li>• Private repositories or code behind login walls.</li>
+            <li>• Automated candidate acceptance or rejection decisions.</li>
+          </ul>
+        </details>
       </div>
 
-      {/* Role Rubric Selector */}
-      <section className="surface-card overflow-hidden">
-        <div className="flex flex-col justify-between gap-4 border-b p-5 sm:flex-row sm:items-center" style={{ borderColor: "var(--border)" }}>
-          <div>
-            <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <BookOpen className="h-4 w-4" style={{ color: "var(--accent)" }} />
-              Versioned role rubrics
-            </h2>
-            <p className="mt-0.5 text-xs" style={{ color: "var(--ink-secondary)" }}>
-              Active version: <code className="font-mono">{active.version}</code>
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {rubrics.map((r) => (
-              <button
-                key={r.role}
-                type="button"
-                onClick={() => setSelected(r.role)}
-                className="rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer"
+      {/* Role requirements explorer */}
+      <section aria-labelledby="role-requirements-explorer">
+        <SectionHeading
+          id="role-requirements-explorer"
+          title="Role requirements"
+          description="These are the rules checked for each target role — not results for any developer."
+          aside={
+            <div>
+              <label htmlFor="methodology-role-select" className="mb-1 block text-[12px] font-medium" style={{ color: "var(--ink-secondary)" }}>
+                Target role
+              </label>
+              <select
+                id="methodology-role-select"
+                value={selected}
+                onChange={(e) => setSelected(e.target.value as SupportedRole)}
+                className="min-h-[40px] rounded-lg border px-3 text-[13px] font-medium"
                 style={{
-                  borderColor: selected === r.role ? "var(--accent-border)" : "var(--border-strong)",
-                  background: selected === r.role ? "var(--accent-soft)" : "var(--surface-2)",
-                  color: selected === r.role ? "var(--ink)" : "var(--ink-secondary)",
+                  background: "var(--surface-2)",
+                  borderColor: "var(--border-strong)",
+                  color: "var(--ink)",
                 }}
               >
-                {r.shortLabel}
-              </button>
-            ))}
-          </div>
-        </div>
+                {rubrics.map((r) => (
+                  <option key={r.role} value={r.role}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          }
+        />
 
-        <div className="divide-y" style={{ borderColor: "var(--border)" }}>
+        <div className="surface-card mt-4 divide-y overflow-hidden" style={{ borderColor: "var(--border)" }}>
           {active.requirements.map((req, idx) => (
-            <div key={req.key} className="grid gap-4 p-5 md:grid-cols-12">
+            <div key={req.key} className="grid gap-4 p-4 sm:p-5 md:grid-cols-12">
               <div className="md:col-span-5">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
-                    0{idx + 1}
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 font-mono text-[12px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--verified)" }} />
-                  <h3 className="text-sm font-semibold">{req.title}</h3>
+                  <div>
+                    <h3 className="text-[15px] font-semibold">{req.title}</h3>
+                    <p className="mt-1 text-[13px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
+                      {req.description}
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
-                  {req.description}
-                </p>
               </div>
+
               <div className="md:col-span-4">
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                  Evidence keys
+                <p className="text-[12px] font-medium" style={{ color: "var(--ink-muted)" }}>
+                  Files or dependencies needed
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <ul className="mt-1 space-y-0.5 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+                  {req.evidence_needed.map((n) => (
+                    <li key={n}>• {n}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="md:col-span-3">
+                <p className="text-[12px] font-medium" style={{ color: "var(--ink-muted)" }}>
+                  Technical key
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {req.evidence_keys.map((k) => (
                     <code
                       key={k}
-                      className="rounded-md px-2 py-0.5 font-mono text-[10px]"
-                      style={{ background: "var(--surface-2)", color: "var(--accent)" }}
+                      className="rounded-md px-2 py-0.5 font-mono text-[12px] break-all"
+                      style={{ background: "var(--surface-2)", color: "var(--ink-secondary)" }}
                     >
                       {k}
                     </code>
                   ))}
                 </div>
               </div>
-              <div className="md:col-span-3">
-                <p className="mb-1 font-mono text-[10px] uppercase tracking-wider" style={{ color: "var(--ink-muted)" }}>
-                  Required artifacts
-                </p>
-                <ul className="space-y-0.5 text-[11px]" style={{ color: "var(--ink-secondary)" }}>
-                  {req.evidence_needed.map((n) => (
-                    <li key={n}>• {n}</li>
-                  ))}
-                </ul>
-              </div>
             </div>
           ))}
         </div>
+
+        <details className="mt-3 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+          <summary className="cursor-pointer py-1 font-medium hover:underline underline-offset-4">
+            Technical details
+          </summary>
+          <div className="surface-inset mt-2 p-3 font-mono text-[12px]">
+            rubric_version: {active.version} · analyzer_version: evidence-v1
+          </div>
+        </details>
       </section>
     </div>
   );
