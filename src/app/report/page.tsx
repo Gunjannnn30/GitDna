@@ -18,6 +18,7 @@ import {
 import { useAppContext } from "@/components/ThemeProvider";
 import { StatusNotice } from "@/components/ui/primitives";
 import { OverviewTab } from "@/components/report/OverviewTab";
+import { AnalyticsHeaderStrip } from "@/components/report/AnalyticsHeaderStrip";
 import { ImpactTab } from "@/components/report/ImpactTab";
 import { JdFitTab } from "@/components/report/JdFitTab";
 import { CvAlignTab } from "@/components/report/CvAlignTab";
@@ -112,6 +113,7 @@ function ReportContent() {
   const [feedback, setFeedback] = useState<string>("");
   const [copiedState, setCopiedState] = useState<"idle" | "copied" | "failed">("idle");
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [monthsWindow, setMonthsWindow] = useState<6 | 12>(12);
 
   // Ephemeral in-memory drafts — keyed by username, NEVER persisted to storage/URL.
   const [draftsMap, setDraftsMap] = useState<Record<string, EphemeralDrafts>>({});
@@ -470,91 +472,105 @@ function ReportContent() {
         </StatusNotice>
       ) : bundle ? (
         <>
-          {/* Profile Header */}
-          <section className="surface-card mb-5 p-5 sm:p-6">
-            <div className="flex flex-col justify-between gap-5 md:flex-row md:items-start">
-              <div className="flex min-w-0 items-start gap-4">
-                {bundle.snapshot.profile.avatar_url && !avatarFailed ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={bundle.snapshot.profile.avatar_url}
-                    alt={`${bundle.snapshot.profile.login} avatar`}
-                    onError={() => setAvatarFailed(true)}
-                    className="h-14 w-14 shrink-0 rounded-xl border object-cover"
-                    style={{ borderColor: "var(--border-strong)" }}
-                  />
-                ) : (
-                  <div
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border font-mono text-[15px] font-semibold"
-                    style={{
-                      borderColor: "var(--border-strong)",
-                      background: "var(--surface-2)",
-                      color: "var(--ink-secondary)",
-                    }}
-                    aria-hidden="true"
-                  >
-                    {initialsFor(bundle.snapshot.profile.name ?? bundle.snapshot.profile.login)}
-                  </div>
-                )}
-
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
-                    <h1 className="text-[22px] font-semibold tracking-tight break-words sm:text-[26px]">
-                      {bundle.snapshot.profile.name ?? bundle.snapshot.profile.login}
-                    </h1>
-                    <a
-                      href={bundle.snapshot.profile.html_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 font-mono text-[13px] hover:underline underline-offset-4"
-                      style={{ color: "var(--accent)" }}
-                    >
-                      @{bundle.snapshot.profile.login}
-                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                    </a>
-                    <span
-                      className="chip border"
-                      style={{
-                        background: originTone.bg,
-                        color: originTone.color,
-                        borderColor: originTone.border,
-                      }}
-                    >
-                      {originLabel}
-                    </span>
-                  </div>
-
-                  {bundle.snapshot.profile.bio && (
-                    <p
-                      className="mt-1.5 max-w-2xl text-[13px] leading-relaxed break-words"
-                      style={{ color: "var(--ink-secondary)" }}
-                    >
-                      {bundle.snapshot.profile.bio}
-                    </p>
-                  )}
-
-                  <div
-                    className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]"
-                    style={{ color: "var(--ink-muted)" }}
-                  >
-                    {bundle.snapshot.profile.location && (
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-                        {bundle.snapshot.profile.location}
-                      </span>
-                    )}
-                    <span>{bundle.snapshot.profile.public_repos} public repositories</span>
-                    <span>{bundle.evidence.repositories_analyzed} inspected</span>
-                    <span>Data from {formatShortDate(bundle.snapshot.fetched_at)}</span>
-                  </div>
+          {/* Profile Header — Stitch Evidence Analytics layout */}
+          <section className="mb-6 flex flex-col justify-between gap-4 border-b pb-5 md:flex-row md:items-end" style={{ borderColor: "var(--border)" }}>
+            <div className="flex min-w-0 items-start gap-3.5">
+              {bundle.snapshot.profile.avatar_url && !avatarFailed ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={bundle.snapshot.profile.avatar_url}
+                  alt={`${bundle.snapshot.profile.login} avatar`}
+                  onError={() => setAvatarFailed(true)}
+                  className="mt-0.5 h-12 w-12 shrink-0 rounded-full border object-cover"
+                  style={{ borderColor: "var(--border)" }}
+                />
+              ) : (
+                <div
+                  className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border font-mono text-[14px] font-medium"
+                  style={{
+                    borderColor: "var(--border)",
+                    background: "var(--surface-2)",
+                    color: "var(--ink-secondary)",
+                  }}
+                  aria-hidden="true"
+                >
+                  {initialsFor(bundle.snapshot.profile.name ?? bundle.snapshot.profile.login)}
                 </div>
+              )}
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="font-headline text-[28px] font-semibold leading-tight tracking-[-0.5px] sm:text-[32px]">
+                    Evidence Analytics
+                  </h1>
+                  <a
+                    href={bundle.snapshot.profile.html_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 font-mono text-[13px] font-medium hover:underline underline-offset-2"
+                    style={{ background: "var(--link-soft)", color: "var(--link)" }}
+                  >
+                    @{bundle.snapshot.profile.login}
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                  <span
+                    className="chip border"
+                    style={{
+                      background: originTone.bg,
+                      color: originTone.color,
+                      borderColor: originTone.border,
+                    }}
+                  >
+                    {originLabel}
+                  </span>
+                </div>
+
+                <p className="mt-1 max-w-2xl text-[14px] leading-snug" style={{ color: "var(--ink-secondary)" }}>
+                  Public repository evidence, commit cadence, and requirement verification for{" "}
+                  <strong style={{ color: "var(--ink)" }}>{bundle.snapshot.profile.name ?? bundle.snapshot.profile.login}</strong>.{" "}
+                  {bundle.snapshot.profile.location && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                      {bundle.snapshot.profile.location}.
+                    </span>
+                  )}{" "}
+                  <span style={{ color: "var(--ink-muted)" }}>
+                    Data from {formatShortDate(bundle.snapshot.fetched_at)}.
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            {/* Right controls: time-range well + Target role selector */}
+            <div className="flex flex-wrap items-end gap-2.5 shrink-0">
+              <div
+                role="group"
+                aria-label="Chart time range"
+                className="flex h-[38px] items-center gap-1 rounded-[8px] border p-1"
+                style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}
+              >
+                {([12, 6] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    aria-pressed={monthsWindow === m}
+                    onClick={() => setMonthsWindow(m)}
+                    className="h-full rounded-[4px] px-2.5 text-[12px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+                    style={{
+                      background: monthsWindow === m ? "var(--surface)" : "transparent",
+                      color: monthsWindow === m ? "var(--ink)" : "var(--ink-secondary)",
+                      border: monthsWindow === m ? "1px solid var(--border)" : "1px solid transparent",
+                    }}
+                  >
+                    Last {m} months
+                  </button>
+                ))}
               </div>
 
-              <div className="shrink-0">
+              <div>
                 <label
                   htmlFor="report-role-select"
-                  className="mb-1.5 block text-[12px] font-medium"
-                  style={{ color: "var(--ink-secondary)" }}
+                  className="sr-only"
                 >
                   Target role
                 </label>
@@ -562,10 +578,10 @@ function ReportContent() {
                   id="report-role-select"
                   value={role}
                   onChange={(e) => switchRole(e.target.value as SupportedRole)}
-                  className="min-h-[40px] w-full rounded-lg border px-3 text-[13px] font-medium md:w-56"
+                  className="h-[38px] rounded-[8px] border px-3 text-[13px] font-medium"
                   style={{
-                    background: "var(--surface-2)",
-                    borderColor: "var(--border-strong)",
+                    background: "var(--surface)",
+                    borderColor: "var(--border)",
                     color: "var(--ink)",
                   }}
                 >
@@ -577,39 +593,39 @@ function ReportContent() {
                 </select>
               </div>
             </div>
-
-            {/* Subtle tab bar */}
-            <div
-              role="tablist"
-              aria-label="Report sections"
-              className="mt-5 flex gap-1 overflow-x-auto border-t pt-3"
-              style={{ borderColor: "var(--border)" }}
-            >
-              {TABS.map(({ id, label }, idx) => {
-                const active = activeTab === id;
-                return (
-                  <button
-                    key={id}
-                    id={`report-tab-${id}`}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    aria-controls={`report-panel-${id}`}
-                    tabIndex={active ? 0 : -1}
-                    onClick={() => setTab(id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className="inline-flex min-h-[38px] shrink-0 items-center rounded-lg px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors cursor-pointer"
-                    style={{
-                      background: active ? "var(--ink)" : "transparent",
-                      color: active ? "var(--bg)" : "var(--ink-secondary)",
-                    }}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
           </section>
+
+          {/* Stitch horizontal tab strip */}
+          <div
+            role="tablist"
+            aria-label="Report sections"
+            className="mb-5 flex gap-1 overflow-x-auto border-b"
+            style={{ borderColor: "var(--border)" }}
+          >
+            {TABS.map(({ id, label }, idx) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  id={`report-tab-${id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  aria-controls={`report-panel-${id}`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={() => setTab(id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  className="inline-flex min-h-[42px] shrink-0 items-center border-b-2 px-3.5 text-[14px] font-medium whitespace-nowrap transition-colors cursor-pointer"
+                  style={{
+                    borderColor: active ? "var(--accent)" : "transparent",
+                    color: active ? "var(--accent)" : "var(--ink-secondary)",
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
           {/* Refresh error notice (keeps existing report visible!) */}
           {error && (
@@ -699,7 +715,10 @@ function ReportContent() {
             className="focus:outline-none"
           >
             {activeTab === "overview" && (
-              <OverviewTab bundle={bundle} onViewTab={(t) => setTab(t)} />
+              <div className="space-y-8">
+                <AnalyticsHeaderStrip bundle={bundle} monthsWindow={monthsWindow} />
+                <OverviewTab bundle={bundle} onViewTab={(t) => setTab(t)} />
+              </div>
             )}
             {activeTab === "impact" && <ImpactTab bundle={bundle} />}
             {activeTab === "jd" && (

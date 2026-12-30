@@ -220,7 +220,7 @@ export default function RecruiterPage() {
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-6 max-w-3xl">
-        <h1 className="text-[28px] font-semibold tracking-tight sm:text-[32px]">
+        <h1 className="font-headline text-[28px] font-semibold tracking-[-0.5px] sm:text-[34px]">
           Compare GitHub evidence
         </h1>
         <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>

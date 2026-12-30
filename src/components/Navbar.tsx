@@ -3,40 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { KeyRound, Moon, ShieldCheck, Sun, X, Check } from "lucide-react";
+import { Check, Fingerprint, KeyRound, Moon, ShieldCheck, Sun, X } from "lucide-react";
 import { useAppContext } from "./ThemeProvider";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/", label: "Analyze" },
-  { href: "/recruiter", label: "Recruiter" },
+  { href: "/recruiter", label: "Recruiter Batches" },
   { href: "/methodology", label: "Methodology" },
 ];
 
 export function GitDnaLogo({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 28 28"
-      fill="none"
-      className={cn("h-6 w-6 shrink-0", className)}
+    <span
+      className={cn(
+        "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px]",
+        className,
+      )}
+      style={{ background: "var(--accent)", color: "#FFFFFF" }}
       aria-hidden="true"
     >
-      <rect width="28" height="28" rx="7" fill="var(--surface-2)" stroke="var(--border-strong)" />
-      <path
-        d="M9 7C9 11.5 19 11.5 19 14C19 16.5 9 16.5 9 21"
-        stroke="var(--accent)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <path
-        d="M19 7C19 11.5 9 11.5 9 14C9 16.5 19 16.5 19 21"
-        stroke="var(--verified)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-      />
-      <line x1="10.5" y1="9.5" x2="17.5" y2="9.5" stroke="var(--border-strong)" strokeWidth="1.2" />
-      <line x1="10.5" y1="18.5" x2="17.5" y2="18.5" stroke="var(--border-strong)" strokeWidth="1.2" />
-    </svg>
+      <Fingerprint className="h-[18px] w-[18px]" strokeWidth={1.9} />
+    </span>
   );
 }
 
@@ -111,23 +99,28 @@ export function Navbar() {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b backdrop-blur-md"
+      className="sticky top-0 z-40 border-b"
       style={{
         borderColor: "var(--border)",
-        backgroundColor: "color-mix(in srgb, var(--bg) 90%, transparent)",
+        backgroundColor: "var(--surface)",
       }}
     >
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex items-center gap-6 md:gap-8">
           <Link
             href="/"
-            className="flex min-h-[40px] items-center gap-2.5 text-[15px] font-semibold tracking-tight"
+            className="flex min-h-[40px] items-center gap-2.5"
           >
             <GitDnaLogo />
-            <span>GitDNA</span>
+            <span
+              className="font-headline text-[22px] font-semibold leading-none tracking-[-0.25px]"
+              style={{ color: "var(--ink)" }}
+            >
+              GitDna
+            </span>
           </Link>
 
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-5 md:flex" aria-label="Primary">
             {NAV_ITEMS.map(({ href, label }) => {
               const active = isNavActive(href);
               return (
@@ -135,12 +128,10 @@ export function Navbar() {
                   key={href}
                   href={href}
                   aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex min-h-[36px] items-center rounded-lg px-3 text-[13px] font-medium transition-colors",
-                  )}
+                  className="inline-flex h-16 items-center border-b-2 text-[14px] font-medium transition-colors"
                   style={{
                     color: active ? "var(--ink)" : "var(--ink-secondary)",
-                    background: active ? "var(--surface-2)" : "transparent",
+                    borderColor: active ? "var(--accent)" : "transparent",
                   }}
                 >
                   {label}
@@ -150,7 +141,25 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
+          {/* Stitch-style GitHub REST v3 status badge */}
+          <div
+            className="hidden items-center gap-1.5 rounded-[4px] border px-2.5 py-1 lg:flex"
+            style={{
+              background: "var(--surface-2)",
+              borderColor: "var(--border)",
+            }}
+          >
+            <span
+              className="inline-block h-2 w-2 rounded-full"
+              style={{ background: "var(--verified)" }}
+              aria-hidden="true"
+            />
+            <span className="font-mono text-[12px]" style={{ color: "var(--ink-secondary)" }}>
+              GitHub REST v3
+            </span>
+          </div>
+
           <div className="relative" ref={popoverRef}>
             <button
               ref={triggerRef}
@@ -158,11 +167,11 @@ export function Navbar() {
               onClick={togglePopover}
               aria-expanded={tokenOpen}
               aria-controls="github-token-dialog"
-              className="touch-target inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-2.5 text-[13px] font-medium transition-colors cursor-pointer sm:px-3"
+              className="touch-target inline-flex min-h-[38px] items-center gap-1.5 rounded-[8px] border px-3 text-[13px] font-medium transition-colors cursor-pointer"
               style={{
                 borderColor: githubToken ? "var(--verified-border)" : "var(--border)",
                 background: githubToken ? "var(--verified-soft)" : "var(--surface)",
-                color: githubToken ? "var(--verified)" : "var(--ink-secondary)",
+                color: githubToken ? "var(--verified-ink)" : "var(--ink)",
               }}
             >
               {githubToken ? (
@@ -183,7 +192,7 @@ export function Navbar() {
                 id="github-token-dialog"
                 role="dialog"
                 aria-label="Optional GitHub token"
-                className="fixed inset-x-3 top-16 z-50 rounded-xl border p-4 shadow-2xl animate-fade-in sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[320px]"
+                className="fixed inset-x-3 top-18 z-50 rounded-[8px] border p-4 animate-fade-in sm:absolute sm:inset-x-auto sm:right-0 sm:top-11 sm:w-[320px]"
                 style={{
                   borderColor: "var(--border-strong)",
                   background: "var(--surface)",
@@ -204,7 +213,7 @@ export function Navbar() {
                   <button
                     type="button"
                     onClick={() => closePopover(true)}
-                    className="touch-target flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
+                    className="touch-target flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] hover:bg-[var(--surface-2)] cursor-pointer"
                     style={{ color: "var(--ink-muted)" }}
                     aria-label="Close GitHub token dialog"
                   >
@@ -230,7 +239,7 @@ export function Navbar() {
                       value={draft}
                       onChange={(e) => setDraft(e.target.value)}
                       placeholder="github_pat_..."
-                      className="min-h-[40px] w-full rounded-lg border px-3 font-mono text-[13px] outline-none"
+                      className="min-h-[40px] w-full rounded-[4px] border px-3 font-mono text-[13px] outline-none"
                       style={{
                         background: "var(--bg)",
                         borderColor: "var(--border-strong)",
@@ -246,7 +255,7 @@ export function Navbar() {
                       target="_blank"
                       rel="noreferrer"
                       className="underline underline-offset-2"
-                      style={{ color: "var(--accent)" }}
+                      style={{ color: "var(--link)" }}
                     >
                       Create a public read-only token
                     </a>
@@ -257,7 +266,7 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={handleRemove}
-                        className="min-h-[36px] rounded-lg px-2 text-[13px] font-medium underline underline-offset-2 cursor-pointer"
+                        className="min-h-[36px] px-2 text-[13px] font-medium underline underline-offset-2 cursor-pointer"
                         style={{ color: "var(--danger)" }}
                       >
                         Remove token
@@ -285,7 +294,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="touch-target flex h-9 w-9 items-center justify-center rounded-lg border transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
+            className="touch-target flex h-[38px] w-[38px] items-center justify-center rounded-[8px] border transition-colors hover:bg-[var(--surface-2)] cursor-pointer"
             style={{
               borderColor: "var(--border)",
               background: "var(--surface)",
@@ -307,7 +316,7 @@ export function Navbar() {
       <nav
         aria-label="Primary mobile"
         className="flex items-center gap-1 border-t px-3 py-1.5 md:hidden"
-        style={{ borderColor: "var(--border)" }}
+        style={{ borderColor: "var(--border)", background: "var(--surface-2)" }}
       >
         {NAV_ITEMS.map(({ href, label }) => {
           const active = isNavActive(href);
@@ -316,13 +325,14 @@ export function Navbar() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-[38px] flex-1 items-center justify-center rounded-lg text-[13px] font-medium"
+              className="flex min-h-[36px] flex-1 items-center justify-center rounded-[4px] text-[13px] font-medium"
               style={{
                 color: active ? "var(--ink)" : "var(--ink-secondary)",
-                background: active ? "var(--surface-2)" : "transparent",
+                background: active ? "var(--surface)" : "transparent",
+                border: active ? "1px solid var(--border)" : "1px solid transparent",
               }}
             >
-              {label}
+              {label === "Recruiter Batches" ? "Recruiter" : label}
             </Link>
           );
         })}

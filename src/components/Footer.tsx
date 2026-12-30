@@ -4,11 +4,11 @@ import { GitDnaLogo } from "./Navbar";
 export function Footer() {
   return (
     <footer className="mt-16 border-t" style={{ borderColor: "var(--border)" }}>
-      <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-4 px-4 py-8 text-[13px] sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-4 px-4 py-8 text-[13px] sm:flex-row sm:items-center sm:px-6">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="inline-flex items-center gap-2 font-semibold" style={{ color: "var(--ink)" }}>
-            <GitDnaLogo className="h-5 w-5" />
-            GitDNA
+          <span className="inline-flex items-center gap-2 font-headline text-[17px] font-semibold" style={{ color: "var(--ink)" }}>
+            <GitDnaLogo className="h-6 w-6" />
+            GitDna
           </span>
           <span style={{ color: "var(--ink-muted)" }}>
             Public GitHub evidence only. CVs and job descriptions stay in this browser.

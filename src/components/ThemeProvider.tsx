@@ -11,7 +11,7 @@ interface AppContextValue {
 }
 
 const AppContext = createContext<AppContextValue>({
-  theme: "dark",
+  theme: "light",
   toggleTheme: () => {},
   githubToken: "",
   setGithubToken: () => {},
@@ -29,7 +29,7 @@ function subscribe(cb: () => void) {
 }
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const theme = useSyncExternalStore(subscribe, loadTheme, () => "dark" as const);
+  const theme = useSyncExternalStore(subscribe, loadTheme, () => "light" as const);
   const githubToken = useSyncExternalStore(subscribe, loadSessionToken, () => "");
 
   useEffect(() => {

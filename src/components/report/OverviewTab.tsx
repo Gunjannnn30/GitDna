@@ -8,47 +8,11 @@ import {
   ChevronUp,
   CircleDashed,
   Copy,
-  ExternalLink,
 } from "lucide-react";
 import { EvidenceLink, SectionHeading } from "@/components/ui/primitives";
 import type { AnalysisBundle } from "@/lib/schemas";
 import { getRubric } from "@/lib/rubrics";
-import { copyToClipboard, formatRelativeDate, languageColor } from "@/lib/utils";
-
-function computeLanguageMix(
-  bundle: AnalysisBundle,
-): Array<{ lang: string; bytes: number; pct: number; isOther?: boolean }> {
-  const totals = new Map<string, number>();
-  for (const repo of bundle.snapshot.repositories) {
-    for (const [lang, bytes] of Object.entries(repo.languages ?? {})) {
-      if (bytes > 0) totals.set(lang, (totals.get(lang) ?? 0) + bytes);
-    }
-  }
-  const sum = Array.from(totals.values()).reduce((a, b) => a + b, 0);
-  if (sum === 0) return [];
-
-  const sorted = Array.from(totals.entries()).sort((a, b) => b[1] - a[1]);
-  const top = sorted.slice(0, 5);
-  const restBytes = sorted.slice(5).reduce((a, [, b]) => a + b, 0);
-
-  const items: Array<{ lang: string; bytes: number; pct: number; isOther?: boolean }> = top.map(
-    ([lang, bytes]) => ({
-      lang,
-      bytes,
-      pct: Math.round((bytes * 1000) / sum) / 10,
-    }),
-  );
-
-  if (restBytes > 0) {
-    items.push({
-      lang: "Other",
-      bytes: restBytes,
-      pct: Math.round((restBytes * 1000) / sum) / 10,
-      isOther: true,
-    });
-  }
-  return items;
-}
+import { copyToClipboard } from "@/lib/utils";
 
 export function OverviewTab({
   bundle,
@@ -63,12 +27,10 @@ export function OverviewTab({
 
   const [expandedSources, setExpandedSources] = useState<Record<string, boolean>>({});
   const [expandedExamples, setExpandedExamples] = useState<Record<string, boolean>>({});
-  const [expandedRepos, setExpandedRepos] = useState<Record<string, boolean>>({});
   const [showAllTech, setShowAllTech] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [copyFailedKey, setCopyFailedKey] = useState<string | null>(null);
 
-  const languages = computeLanguageMix(bundle);
   const unverifiedCount = report.requirements_total - report.requirements_met;
   const coveragePct =
     report.requirements_total > 0
@@ -327,98 +289,19 @@ export function OverviewTab({
         </details>
       </section>
 
-      {/* Secondary context: Technologies & Languages */}
-      <section className="grid gap-5 md:grid-cols-2" aria-label="Repository context">
-        <div className="surface-card p-5">
-          <h2 className="text-[16px] font-semibold">Detected technologies</h2>
-          <p className="mt-0.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-            Found in inspected manifests and file paths. Context only.
-          </p>
-          {report.tech_stack.length === 0 ? (
-            <p className="mt-3 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
-              No recognized dependencies were detected in inspected repositories.
+      {/* Secondary context: Detected technologies */}
+      <section className="surface-card p-5" aria-label="Detected technologies">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16px] font-semibold">Detected technologies</h2>
+            <p className="mt-0.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              Found in inspected manifests and file paths. Context only.
             </p>
-          ) : (
-            <div className="mt-3 space-y-2.5">
-              <div className="flex flex-wrap gap-1.5">
-                {visibleTech.map((tech) => (
-                  <span
-                    key={tech}
-                    className="chip border"
-                    style={{
-                      borderColor: "var(--border)",
-                      background: "var(--surface-2)",
-                      color: "var(--ink)",
-                    }}
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              {report.tech_stack.length > 10 && (
-                <button
-                  type="button"
-                  onClick={() => setShowAllTech((v) => !v)}
-                  className="text-[12px] font-medium underline underline-offset-4 cursor-pointer"
-                  style={{ color: "var(--accent)" }}
-                >
-                  {showAllTech ? "Show fewer" : `Show all (${report.tech_stack.length})`}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        <div className="surface-card p-5">
-          <h2 className="text-[16px] font-semibold">Language mix · context only</h2>
-          <p className="mt-0.5 text-[12px]" style={{ color: "var(--ink-muted)" }}>
-            By byte share across inspected repositories. Never scored.
-          </p>
-          {languages.length === 0 ? (
-            <p className="mt-3 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
-              Language breakdown was unavailable for the inspected repositories.
-            </p>
-          ) : (
-            <div className="mt-3 space-y-3">
-              <div
-                className="flex h-2.5 w-full overflow-hidden rounded-full"
-                style={{ background: "var(--surface-3)" }}
-                aria-hidden="true"
-              >
-                {languages.map((l) => (
-                  <div
-                    key={l.lang}
-                    style={{
-                      width: `${l.pct}%`,
-                      background: l.isOther ? "var(--ink-muted)" : languageColor(l.lang),
-                    }}
-                  />
-                ))}
-              </div>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px]">
-                {languages.map((l) => (
-                  <li key={l.lang} className="flex items-center justify-between gap-2">
-                    <span className="inline-flex min-w-0 items-center gap-2">
-                      <span
-                        className="h-2.5 w-2.5 shrink-0 rounded-full"
-                        style={{ background: l.isOther ? "var(--ink-muted)" : languageColor(l.lang) }}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{l.lang}</span>
-                    </span>
-                    <span className="font-mono text-[12px] tabular-nums" style={{ color: "var(--ink-muted)" }}>
-                      {l.pct.toFixed(l.pct < 1 ? 1 : 0)}%
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
+          </div>
           {snapshot.organizations.length > 0 && (
-            <div className="mt-4 border-t pt-3 text-[12px]" style={{ borderColor: "var(--border)" }}>
-              <span style={{ color: "var(--ink-muted)" }}>Public organizations: </span>
-              <span className="inline-flex flex-wrap gap-x-2.5 gap-y-1">
+            <div className="text-[12px]" style={{ color: "var(--ink-muted)" }}>
+              <span>Organizations: </span>
+              <span className="inline-flex flex-wrap gap-x-2">
                 {snapshot.organizations.slice(0, 6).map((org) => (
                   <a
                     key={org}
@@ -426,7 +309,7 @@ export function OverviewTab({
                     target="_blank"
                     rel="noreferrer"
                     className="font-mono hover:underline underline-offset-2"
-                    style={{ color: "var(--accent)" }}
+                    style={{ color: "var(--link)" }}
                   >
                     @{org}
                   </a>
@@ -435,95 +318,37 @@ export function OverviewTab({
             </div>
           )}
         </div>
-      </section>
-
-      {/* Inspected repositories */}
-      <section aria-labelledby="inspected-repos-heading">
-        <SectionHeading
-          id="inspected-repos-heading"
-          title="Inspected repositories"
-          description={`Showing ${snapshot.repositories.length} of ${snapshot.profile.public_repos} public repositories. Excludes forks, archived repositories, and private repositories (maximum 10 inspected).`}
-        />
-
-        {snapshot.repositories.length === 0 ? (
-          <div className="surface-card mt-4 p-6 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
-            No eligible public repositories were found for inspection.
-          </div>
+        {report.tech_stack.length === 0 ? (
+          <p className="mt-3 text-[13px]" style={{ color: "var(--ink-secondary)" }}>
+            No recognized dependencies were detected in inspected repositories.
+          </p>
         ) : (
-          <div className="surface-card mt-4 divide-y overflow-hidden" style={{ borderColor: "var(--border)" }}>
-            {snapshot.repositories.map((repo) => {
-              const insp = snapshot.inspections.find((i) => i.repository_full_name === repo.full_name);
-              const matchedCount = evidence.items.filter((e) => e.repository === repo.full_name).length;
-              const descOpen = Boolean(expandedRepos[repo.full_name]);
-
-              return (
-                <div key={repo.id} className="px-4 py-3.5 sm:px-5">
-                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-                    <div className="flex min-w-0 flex-wrap items-center gap-2">
-                      <a
-                        href={repo.html_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 font-mono text-[13px] font-semibold break-all hover:underline underline-offset-4"
-                        style={{ color: "var(--accent)" }}
-                      >
-                        {repo.name}
-                        <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      </a>
-                      {repo.language && (
-                        <span className="inline-flex items-center gap-1.5 text-[12px]" style={{ color: "var(--ink-secondary)" }}>
-                          <span
-                            className="h-2 w-2 rounded-full"
-                            style={{ background: languageColor(repo.language) }}
-                            aria-hidden="true"
-                          />
-                          {repo.language}
-                        </span>
-                      )}
-                      {repo.description && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedRepos((p) => ({ ...p, [repo.full_name]: !p[repo.full_name] }))
-                          }
-                          aria-expanded={descOpen}
-                          className="text-[12px] underline underline-offset-4 cursor-pointer"
-                          style={{ color: "var(--ink-muted)" }}
-                        >
-                          {descOpen ? "Hide description" : "Description"}
-                        </button>
-                      )}
-                    </div>
-
-                    <div
-                      className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px]"
-                      style={{ color: "var(--ink-secondary)" }}
-                    >
-                      <span>{insp ? `${insp.file_paths.length} files` : "Not inspected"}</span>
-                      <span>
-                        {matchedCount} matched {matchedCount === 1 ? "rule" : "rules"}
-                      </span>
-                      <span style={{ color: "var(--ink-muted)" }}>
-                        Updated {formatRelativeDate(repo.pushed_at ?? repo.updated_at)}
-                      </span>
-                    </div>
-                  </div>
-                  {descOpen && repo.description && (
-                    <p
-                      className="mt-2 max-w-3xl text-[13px] leading-relaxed break-words"
-                      style={{ color: "var(--ink-secondary)" }}
-                    >
-                      {repo.description}
-                    </p>
-                  )}
-                  {insp?.tree_truncated && (
-                    <p className="mt-1.5 text-[12px]" style={{ color: "var(--warn)" }}>
-                      File tree was truncated by GitHub because this repository is very large.
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+          <div className="mt-3 space-y-2.5">
+            <div className="flex flex-wrap gap-1.5">
+              {visibleTech.map((tech) => (
+                <span
+                  key={tech}
+                  className="chip border"
+                  style={{
+                    borderColor: "var(--border)",
+                    background: "var(--surface-2)",
+                    color: "var(--ink)",
+                  }}
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+            {report.tech_stack.length > 10 && (
+              <button
+                type="button"
+                onClick={() => setShowAllTech((v) => !v)}
+                className="text-[12px] font-medium underline underline-offset-4 cursor-pointer"
+                style={{ color: "var(--link)" }}
+              >
+                {showAllTech ? "Show fewer" : `Show all (${report.tech_stack.length})`}
+              </button>
+            )}
           </div>
         )}
       </section>

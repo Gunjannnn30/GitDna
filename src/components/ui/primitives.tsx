@@ -87,21 +87,21 @@ export function EvidenceLink({
       target="_blank"
       rel="noreferrer"
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[12px] transition-colors hover:border-[var(--accent-border)]",
+        "inline-flex max-w-full items-center gap-1.5 rounded-[4px] border px-2.5 py-1 font-mono text-[12px] transition-colors hover:border-[var(--link)]",
         className,
       )}
       style={{
         borderColor: "var(--border)",
-        background: "var(--surface-2)",
-        color: "var(--ink)",
+        background: "var(--link-soft)",
+        color: "var(--link)",
       }}
       title={`${source.repository}/${source.path}`}
     >
       <span className="break-all leading-snug">
-        <span style={{ color: "var(--ink-muted)" }}>{repoLabel} / </span>
+        <span style={{ color: "var(--ink-secondary)" }}>{repoLabel} / </span>
         <span>{source.path}</span>
       </span>
-      <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
+      <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--link)" }} aria-hidden="true" />
       <span className="sr-only">(opens GitHub in a new tab)</span>
     </a>
   );

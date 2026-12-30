@@ -130,7 +130,7 @@ export default function HomePage() {
       {/* Main analyzer grid */}
       <section className="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
-          <h1 className="text-[28px] font-semibold tracking-tight leading-[1.15] sm:text-[34px]">
+          <h1 className="font-headline text-[30px] font-semibold tracking-[-0.5px] leading-[1.15] sm:text-[38px]">
             Analyze a GitHub profile
           </h1>
           <p className="mt-2 max-w-xl text-[15px] leading-relaxed" style={{ color: "var(--ink-secondary)" }}>
