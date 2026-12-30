@@ -95,7 +95,7 @@ export function Navbar() {
             <GitDnaLogo />
             <span>GitDNA</span>
             <span
-              className="hidden rounded-md px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider sm:inline-block"
+              className="hidden rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider sm:inline-block"
               style={{
                 background: "var(--accent-soft)",
                 color: "var(--accent)",
@@ -134,7 +134,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={openPopover}
-              className="flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer"
+              className="flex h-9 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer"
               style={{
                 borderColor: githubToken ? "var(--verified-border)" : "var(--border)",
                 background: githubToken ? "var(--verified-soft)" : "var(--surface)",
@@ -233,7 +233,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border transition-colors cursor-pointer"
             style={{
               borderColor: "var(--border)",
               background: "var(--surface)",
@@ -258,7 +258,7 @@ export function Navbar() {
             <Link
               key={href}
               href={href}
-              className="flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-medium"
+              className="flex min-h-9 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-medium"
               style={{
                 color: active ? "var(--ink)" : "var(--ink-muted)",
                 background: active ? "var(--surface-2)" : "transparent",

@@ -24,13 +24,13 @@ export function EvidenceHelix() {
     >
       <div className="mb-4 flex items-center justify-between gap-2">
         <div>
-          <p className="font-mono text-[10px] uppercase tracking-widest" style={{ color: "var(--accent)" }}>
+          <p className="font-mono text-[11px] uppercase tracking-widest" style={{ color: "var(--accent)" }}>
             Signal Spine
           </p>
           <h3 className="mt-0.5 text-sm font-semibold">Deterministic Evidence Helix</h3>
         </div>
         <span
-          className="chip font-mono text-[10px]"
+          className="chip font-mono text-[11px]"
           style={{
             background: "var(--verified-soft)",
             color: "var(--verified)",
@@ -93,13 +93,13 @@ export function EvidenceHelix() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-xs font-medium">{sig.label}</span>
                   <span
-                    className="font-mono text-[10px] shrink-0"
+                    className="font-mono text-[11px] shrink-0"
                     style={{ color: sig.verified ? "var(--verified)" : "var(--warn)" }}
                   >
                     {sig.verified ? "verified" : "missing"}
                   </span>
                 </div>
-                <p className="truncate font-mono text-[10px]" style={{ color: "var(--ink-muted)" }}>
+                <p className="truncate font-mono text-[11px]" style={{ color: "var(--ink-muted)" }}>
                   {sig.proof}
                 </p>
               </div>
@@ -109,7 +109,7 @@ export function EvidenceHelix() {
       </div>
 
       <div
-        className="mt-4 flex items-center justify-between rounded-lg px-3 py-2 font-mono text-[10px]"
+        className="mt-4 flex items-center justify-between rounded-lg px-3 py-2 font-mono text-[11px]"
         style={{ background: "var(--surface-2)", color: "var(--ink-secondary)" }}
       >
         <span className="truncate">
